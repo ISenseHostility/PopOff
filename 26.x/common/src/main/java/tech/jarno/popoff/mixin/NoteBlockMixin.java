@@ -17,7 +17,7 @@ abstract class NoteBlockMixin {
     @Inject(method = "getCustomSoundId", at = @At("HEAD"), cancellable = true)
     private void popoff$headSound(Level level, BlockPos pos, CallbackInfoReturnable<Identifier> info) {
         if (level.getBlockState(pos.above()).getBlock() instanceof MobHeadBlock block) {
-            info.setReturnValue(Identifier.withDefaultNamespace(block.head().sound()));
+            info.setReturnValue(Identifier.parse(block.head().sound()));
         }
     }
 }

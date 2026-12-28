@@ -6,22 +6,48 @@ versions are written as "new|old", and the first one that exists in a version is
     parts     model parts that make up the head; "?" marks one that not every version has
     hide      parts inside those that are left out
     overhang  parts that are drawn, but don't count for the size of the block
+    tilt      degrees to tip the head forward, for models that have their face on top
     size      the longest side of the head in pixels (default: as in the game, but 6 to 13)
+
+Everything without a namespace is vanilla's. Mobs of other mods are at the end, one block per mod: there a namespace is
+put in front of the mob, models, textures and sounds, unless they already have one (so "minecraft:" for vanilla's).
 """
 
 HEADS = []
 
+# Living things that don't drop a head
+NO_HEAD = {
+    "minecraft:armor_stand": "not a mob",
+    "minecraft:mannequin": "looks like a player",
+    "minecraft:player": "no player heads",
+}
+
 
 def layer(model, texture, parts="head", hide="", type="cutout", tint=None, glow=False):
-    return dict(model=model, texture=texture, parts=parts.split(), hide=hide.split(), type=type, tint=tint, glow=glow)
+    return dict(model=model if model == "cross" else named(model), texture=named(texture), parts=parts.split(), hide=hide.split(), type=type, tint=tint, glow=glow)
+
+
+MOD = ""
+
+
+def mod(name):
+    """The heads below this are for the mobs of this mod."""
+    global MOD
+    MOD = name
+
+
+def named(options):
+    return "|".join(o if ":" in o or not MOD else f"{MOD}:{o}" for o in options.split("|"))
 
 
 def head(mob, texture=None, parts="head", *more, model=None, chance=5, sound="ambient", hide="", type="cutout",
-         tint=None, glow=False, overhang="", size=None, turn=0, vanilla=None, skull=False, particle=None):
+         tint=None, glow=False, overhang="", size=None, turn=0, tilt=0, vanilla=None, skull=False, particle=None):
     layers = [] if vanilla else [layer(model or f"{mob}#main", texture, parts, hide, type, tint, glow), *more]
-    HEADS.append(dict(mob=mob, id=None if vanilla else mob.removesuffix("_skeleton") + ("_skull" if skull else "_head"),
-                      vanilla=vanilla, chance=chance, sound=sound if "." in sound else f"{mob}.{sound}", layers=layers,
-                      overhang=overhang.split(), size=size, turn=turn, particle=particle))
+    name = mob.removesuffix("_skeleton") + ("_skull" if skull else "_head")
+    HEADS.append(dict(mob=named(mob), id=None if vanilla else f"{MOD}_{name}" if MOD else name,
+                      vanilla=vanilla and named(vanilla), chance=chance,
+                      sound=named(sound if "." in sound else f"{mob}.{sound}"), layers=layers,
+                      overhang=overhang.split(), size=size, turn=turn, tilt=tilt, particle=particle))
 
 
 def eyes(model, texture, parts="head", hide="", type="eyes"):
@@ -141,3 +167,33 @@ head("zombie_horse", "horse/horse_zombie", HORSE, chance=10)
 head("zombie_nautilus", "nautilus/zombie_nautilus", "shell body", turn=180)
 head("zombie_villager", "zombie_villager/zombie_villager", "head hat?", hide="hat_rim?")
 head("zombified_piglin", "piglin/zombified_piglin", HUMAN)
+
+mod("friendsandfoes")
+head("barnacle", "barnacle/barnacle", "head", chance=10)
+head("copper_golem", "copper_golem/copper_golem", chance=10, sound="hurt", overhang="rod")
+head("crab", "crab/crab", "body", hide="leftClaw rightClaw", chance=10, sound="hurt")
+head("glare", "glare/glare", "head", chance=10)
+head("iceologer", "illager/iceologer", "head", chance=10)
+head("illusioner", "illusioner/illusioner", "head", chance=10, sound="minecraft:illusioner.ambient")
+head("mauler", "mauler/mauler_badlands", "head", chance=10, sound="growl")
+head("moobloom", "moobloom/moobloom_buttercup", "head", layer("cross", "friendsandfoes:block/buttercup", "0,0,-11"),
+     chance=10, sound="minecraft:cow.ambient")
+head("penguin", "penguin/penguin", "head", chance=10)
+head("rascal", "rascal/rascal", "head", chance=10)
+head("tuff_golem", "tuff_golem/tuff_golem", "body", hide="leftArm rightArm", chance=10, sound="hurt")
+head("wildfire", "wildfire/wildfire", "head", model="wildfire_crown#main", chance=25, glow=True)
+NO_HEAD["friendsandfoes:player_illusion"] = "looks like a player"
+
+mod("mutantmonsters")
+# Not "eyes" for things that glow: up to 1.21.1 those ignore the transparency of the texture
+head("creeper_minion", "minecraft:creeper/creeper", size=6)
+head("endersoul_clone", "endersoul", HUMAN, type="emissive", tint="E64DFF", sound="endersoul_clone.death")
+head("mutant_creeper", "mutant_creeper", chance=25, tilt=90)
+head("mutant_enderman", "mutant_enderman/mutant_enderman", "head",
+     eyes("mutant_enderman#main", "mutant_enderman/mutant_enderman_eyes|mutant_enderman/eyes", type="emissive"),
+     chance=25)
+# Falls apart when it dies, and its skull can always be picked up from the remains
+head("mutant_skeleton", vanilla="mutant_skeleton_skull", chance=0)
+head("mutant_snow_golem", "mutant_snow_golem/mutant_snow_golem", "head", chance=25, sound="hurt")
+head("mutant_zombie", "mutant_zombie", chance=25, size=10)
+head("spider_pig", "spider_pig|spider_pig/spider_pig", chance=10, size=11)

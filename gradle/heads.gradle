@@ -56,11 +56,18 @@ def generateHeads = tasks.register('generateHeads') {
             }
             write("assets/${modId}/models/item/${head.id}.json", model)
             write("assets/${modId}/blockstates/${head.id}.json", [variants: ['': [model: "${modId}:block/${head.particle}".toString()]]])
-            write("data/${modId}/${lootFolder}/blocks/${head.id}.json", [type : 'minecraft:block',
-                                                                       pools: [[rolls: 1, entries: [[type: 'minecraft:item', name: "${modId}:${head.id}".toString()]]]]])
+            // Heads of other mods drop themselves in MobHeadBlock: a loot table can't name an item that may not exist
+            if (!head.mob.contains(':')) {
+                write("data/${modId}/${lootFolder}/blocks/${head.id}.json", [type : 'minecraft:block',
+                                                                           pools: [[rolls: 1, entries: [[type: 'minecraft:item', name: "${modId}:${head.id}".toString()]]]]])
+            }
         }
         // The tags vanilla heads are in: these can be put on a note block, and enchanted with curses.
-        def tag = [values: heads.collect { "${modId}:${it.id}".toString() }]
+        // Heads of other mods are optional there, because they only exist when that mod is installed.
+        def tag = [values: heads.collect {
+            def id = "${modId}:${it.id}".toString()
+            it.mob.contains(':') ? [id: id, required: false] : id
+        }]
         write("data/minecraft/tags/${tagFolder}/noteblock_top_instruments.json", tag)
         write("data/minecraft/tags/${tagFolder}/skulls.json", tag)
     }

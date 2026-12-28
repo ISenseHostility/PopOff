@@ -129,4 +129,28 @@ class PopOffConfigTest {
         again.load();
         assertEquals(new MobSettings(false, 42.5), again.mob("minecraft:cow"));
     }
+
+    @Test
+    void keepsTheSettingsOfAModThatIsNotInstalled() throws IOException {
+        Map<String, MobSettings> vanilla = Map.of("minecraft:cow", new MobSettings(true, 5));
+        Map<String, MobSettings> withMod = Map.of("minecraft:cow", new MobSettings(true, 5), "amod:crab", new MobSettings(true, 10));
+        PopOffConfig config = new PopOffConfig(file, vanilla);
+        assertEquals(List.of(), load(config, "[mobs]", "cow = 30"));
+
+        config = new PopOffConfig(file, withMod);
+        assertEquals(List.of(), config.load());
+        assertEquals(new MobSettings(true, 30), config.mob("minecraft:cow"), "adding a mod changes nothing else");
+        List<String> lines = Files.readAllLines(file);
+        assertTrue(lines.contains("\"amod:crab\" = { enabled = true, chance = 10.0 }"));
+        assertTrue(lines.indexOf("cow = { enabled = true, chance = 30.0 }") < lines.indexOf("\"amod:crab\" = { enabled = true, chance = 10.0 }"), "vanilla first");
+        config.setMob("amod:crab", new MobSettings(false, 42));
+        config.save();
+
+        config = new PopOffConfig(file, vanilla);
+        assertEquals(List.of(), config.load());
+        config.save();
+        config = new PopOffConfig(file, withMod);
+        assertEquals(List.of(), config.load());
+        assertEquals(new MobSettings(false, 42), config.mob("amod:crab"));
+    }
 }

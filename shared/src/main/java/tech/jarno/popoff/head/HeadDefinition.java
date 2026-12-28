@@ -8,30 +8,32 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
 
 /**
- * One mob and the head it drops, as written in {@code heads.json}. That file is made by {@code tools/generate.py}, with
- * the model parts and textures of exactly the Minecraft version the jar is for.
+ * One mob and the head it drops, as written in {@code heads.json}. Names without a namespace are vanilla's there. That
+ * file is made by {@code tools/generate.py}, with the model parts and textures of exactly the Minecraft version the jar is for.
  *
- * @param mob      the mob, without {@code minecraft:}
+ * @param mob      the mob, like {@code cow} or {@code somemod:crab}
  * @param chance   the default drop chance in percent
  * @param sound    what a note block under the head plays
- * @param vanilla  the vanilla item the mob drops, or null when Pop Off! has its own head for it
+ * @param vanilla  the item the game (or the mob's own mod) already has for this head, or null when Pop Off! has its own
  * @param id       the ID of Pop Off!'s head, without {@code popoff:}
  * @param size     width, height and depth in pixels
  * @param scale    how much smaller or bigger than the mob the head is
  * @param offset   moves the head to the middle of the block, in pixels
  * @param turn     degrees to turn the model, for models that face backwards
+ * @param tilt     degrees to tip the head forward, for models that have their face on top
  * @param layers   what to draw, from back to front
  */
 public record HeadDefinition(String mob, double chance, String sound, String vanilla, String id, float[] size, float scale,
-                             float[] offset, float turn, List<Layer> layers) {
+                             float[] offset, float turn, float tilt, List<Layer> layers) {
 
     /**
      * Parts of one entity model, drawn with one entity texture.
      *
-     * @param model   the model layer, like {@code cow#main}, or null for a {@code cross}
+     * @param model   the model layer, like {@code cow#main} or {@code somemod:crab#main}, or null for a {@code cross}
      * @param parts   paths to the parts to draw, like {@code body/head}
      * @param hidden  paths to parts inside those that are left out, or null
      * @param type    how to draw it, or null for {@link Type#cutout}
@@ -56,13 +58,30 @@ public record HeadDefinition(String mob, double chance, String sound, String van
         cutout, translucent, eyes, emissive
     }
 
+    private static final String VANILLA = "minecraft";
+    /** Vanilla in alphabetical order, and then the other mods. */
+    public static final Comparator<HeadDefinition> ORDER = Comparator.comparing((HeadDefinition head) -> !head.isVanillaMob()).thenComparing(HeadDefinition::mob);
+
     public String entityId() {
-        return "minecraft:" + mob;
+        return withNamespace(mob);
+    }
+
+    /** The mod the mob is from. For the mods Pop Off! knows about, that's also their mod ID. */
+    public String namespace() {
+        return entityId().substring(0, entityId().indexOf(':'));
+    }
+
+    public boolean isVanillaMob() {
+        return namespace().equals(VANILLA);
+    }
+
+    private static String withNamespace(String name) {
+        return name.indexOf(':') < 0 ? VANILLA + ":" + name : name;
     }
 
     /** The item that drops. */
     public String itemId() {
-        return vanilla != null ? "minecraft:" + vanilla : "popoff:" + id;
+        return vanilla != null ? withNamespace(vanilla) : "popoff:" + id;
     }
 
     public boolean isSkull() {

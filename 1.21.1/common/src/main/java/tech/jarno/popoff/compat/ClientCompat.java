@@ -9,13 +9,13 @@ public final class ClientCompat {
     private ClientCompat() {
     }
 
-    /** @param layer like {@code cow#main} */
+    /** @param layer like {@code cow#main} or {@code somemod:crab#main} */
     public static ModelLayerLocation modelLayer(String layer) {
         String[] parts = layer.split("#");
-        return new ModelLayerLocation(ResourceLocation.withDefaultNamespace(parts[0]), parts[1]);
+        return new ModelLayerLocation(ResourceLocation.parse(parts[0]), parts[1]);
     }
 
     public static ResourceLocation texture(String path) {
-        return ResourceLocation.withDefaultNamespace(path);
+        return ResourceLocation.parse(path);
     }
 }

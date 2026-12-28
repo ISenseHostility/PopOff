@@ -2,6 +2,10 @@
 """Tests the built jars on real dedicated servers, for every supported Minecraft version and loader.
 
     servertest.py --accept-eula [--minecraft 26.4.x 1.21.1] [--loader fabric] [--jars <folder>] [--jobs 3]
+                  [--mod friendsandfoes]
+
+With --mod it installs that mod and what it needs on every version and loader it's out for, and also tests that mod's
+mobs and heads. mods.json has the supported mods: for every version and loader the Modrinth IDs of the files to install.
 
 Which jars there have to be comes from .github/curseforge.json, and the versions of the loaders come from the
 properties files of the builds. Servers go in build/servertest/<version>-<loader>, where log.txt has their output.
@@ -11,6 +15,7 @@ of what failed.
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -26,6 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / 'build' / 'servertest'
+MODS = json.loads((ROOT / 'test' / 'mods.json').read_text())
 FABRIC_INSTALLER = '1.1.0'
 # The last NeoForge for 1.20.1 that is still a drop-in for Forge. It runs the Forge jar.
 NEOFORGE_1_20_1 = '1.20.1-47.1.106'
@@ -62,16 +68,32 @@ def download(url, target):
     return target
 
 
+def modrinth(version):
+    """A file from Modrinth, by the ID of its version."""
+    details = json.loads(download(f'https://api.modrinth.com/v2/version/{version}', WORK / 'downloads' / f'{version}.json').read_text())
+    file = next((file for file in details['files'] if file['primary']), details['files'][0])
+    path = download(file['url'], WORK / 'downloads' / version / file['filename'])
+    if hashlib.sha512(path.read_bytes()).hexdigest() != file['hashes']['sha512']:
+        path.unlink()
+        raise RuntimeError(f'{path.name} is damaged: download it again')
+    return path
+
+
 class Target:
     """One Minecraft version on one loader."""
 
-    def __init__(self, label, loader, spec, jars, port):
+    def __init__(self, label, loader, spec, jars, port, mod=None):
         self.name, self.loader, self.port = f'{label}-{loader}', loader, port
         short = label.removesuffix('.x')
         self.line = '26.x' if label.startswith('26') else label
         project = ROOT / self.line
         self.settings = properties(project / 'versions' / f'{short}.properties' if self.line == '26.x' else project / 'gradle.properties')
-        self.heads = json.loads((project / (f'heads/{short}.json' if self.line == '26.x' else 'heads.json')).read_text())
+        self.mod, self.mod_files = mod, MODS['mods'][mod][label][loader] if mod else []
+        if mod:
+            self.name += f'-{mod}'
+            self.settings |= MODS['settings'].get(label, {})
+        heads = json.loads((project / (f'heads/{short}.json' if self.line == '26.x' else 'heads.json')).read_text())
+        self.heads = [head for head in heads if ':' not in head['mob'] or head['mob'].split(':')[0] == mod]
         self.java = java(re.search(r'\d+', spec['java'][0]).group())
         version = properties(ROOT / 'mod.properties')['mod_version']
         # NeoForge for 1.20.1 has no jar of its own
@@ -80,13 +102,14 @@ class Target:
         self.missing = None if self.jar else f'{file} is missing: build it first'
         self.folder = WORK / self.name
 
-    def install(self):
+    def install(self, pop_off=True):
         s, mc = self.settings, self.settings['minecraft_version']
         self.folder.mkdir(parents=True, exist_ok=True)
         for old in ('mods', 'config', 'world', 'logs'):
             shutil.rmtree(self.folder / old, ignore_errors=True)
         (self.folder / 'mods').mkdir()
-        shutil.copy(self.jar, self.folder / 'mods')
+        for jar in ([self.jar] if pop_off else []) + [modrinth(file) for file in self.mod_files]:
+            shutil.copy(jar, self.folder / 'mods')
         if self.loader == 'fabric':
             loader, api = s['fabric_loader_version'], s['fabric_api_version']
             shutil.copy(download(f'https://meta.fabricmc.net/v2/versions/loader/{mc}/{loader}/{FABRIC_INSTALLER}/server/jar', WORK / 'downloads' / f'fabric-{mc}-{loader}.jar'), self.folder / 'server.jar')
@@ -106,7 +129,7 @@ class Target:
                 raise RuntimeError(f'the installer of {self.loader} failed: {(result.stdout + result.stderr)[-600:]}')
             done.write_text(installer.name)
 
-    def start(self):
+    def start(self, log='log.txt'):
         (self.folder / 'eula.txt').write_text('eula=true\n')
         (self.folder / 'server.properties').write_text('\n'.join([
             'online-mode=false', f'server-port={self.port}', 'level-type=minecraft\\:flat', 'generate-structures=false', 'spawn-protection=0',
@@ -116,14 +139,14 @@ class Target:
         else:
             (self.folder / 'user_jvm_args.txt').write_text('-Xmx1500M\n')
             command = ['bash', 'run.sh', 'nogui']
-        return Server(command, self.folder, dict(os.environ, JAVA_HOME=self.java, PATH=f'{self.java}/bin:{os.environ["PATH"]}'))
+        return Server(command, self.folder, dict(os.environ, JAVA_HOME=self.java, PATH=f'{self.java}/bin:{os.environ["PATH"]}'), log)
 
 
 class Server:
-    def __init__(self, command, folder, env):
+    def __init__(self, command, folder, env, log):
         self.process = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
         self.lines, self.count = [], 0
-        self.log = open(folder / 'log.txt', 'w')
+        self.log = open(folder / log, 'w')
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
@@ -144,6 +167,10 @@ class Server:
                 return None
             time.sleep(0.05)
         return None
+
+    def wait_for_start(self):
+        if self.wait(r'Done \(', timeout=300) is None:
+            raise RuntimeError('the server did not start:\n  ' + '\n  '.join(line[:250] for line in self.lines[-25:]))
 
     def run(self, *commands):
         """Runs commands and returns the lines they printed."""
@@ -166,11 +193,26 @@ class Server:
             self.process.kill()
 
 
+def full(name):
+    return name if ':' in name else 'minecraft:' + name
+
+
+def noise(server):
+    """The warnings and errors in the log."""
+    return [line[:250] for line in server.lines if re.search(r'ERROR|Exception|WARN|FATAL', line) and not HARMLESS.search(line)]
+
+
+def without_numbers(line):
+    return re.sub(r'\d+', '#', re.sub(r'^\[.*?\]', '', line))
+
+
 class Checks:
-    def __init__(self, target, server):
+    def __init__(self, target, server, known_noise=()):
+        self.known_noise = known_noise
         self.target, self.server, self.run = target, server, server.run
         self.config_file = target.folder / 'config' / 'popoff.toml'
-        self.heads = {head['mob']: 'popoff:' + head['id'] if 'id' in head else 'minecraft:' + head['vanilla'] for head in target.heads}
+        self.heads = {head['mob']: 'popoff:' + head['id'] if 'id' in head else full(head['vanilla']) for head in target.heads}
+        self.mod_mobs = sorted(mob for mob in self.heads if ':' in mob)
         self.blocks = sorted(head['id'] for head in target.heads if 'id' in head)
         self.new = target.line == '26.x'
         self.passed, self.failed = 0, []
@@ -181,6 +223,11 @@ class Checks:
         else:
             self.failed.append(f'{what}: {details}'[:900])
 
+    def prepare(self):
+        # Without a forced chunk, a server without players stops everything after a while
+        self.run('forceload add -16 -16 31 31', *[f'gamerule {rule} false' for rule in ('doMobSpawning', 'spawn_mobs', 'mobGriefing', 'mob_griefing')],
+                 *[f'gamerule {rule} 0' for rule in ('maxEntityCramming', 'max_entity_cramming')])
+
     def configure(self, text=None, off=(), **values):
         """Changes the default config and reloads it."""
         text = text or self.default
@@ -190,7 +237,7 @@ class Checks:
             else:
                 text = re.sub(rf'^{key} = .*$', f'{key} = {value}', text, count=1, flags=re.M)
         for mob in off:
-            text = re.sub(rf'^{mob} = \{{ enabled = true', f'{mob} = {{ enabled = false', text, flags=re.M)
+            text = re.sub(rf'^("?{mob}"?) = \{{ enabled = true', r'\1 = { enabled = false', text, flags=re.M)
         self.config_file.write_text(text)
         return self.run('popoff reload')
 
@@ -211,7 +258,7 @@ class Checks:
         for i, mob in enumerate(mobs):
             x, z = (8, 24) if mob == 'ender_dragon' else (i % 10 * 3 - 14, i // 10 * 3 - 14)
             size = ',Size:0' if mob in ('slime', 'magma_cube') else ''
-            commands.append(f'summon minecraft:{mob} {x} -59 {z} {{NoAI:1b,Tags:["t"],Silent:1b,PersistenceRequired:1b,NoGravity:1b,Invulnerable:0b{size}}}')
+            commands.append(f'summon {full(mob)} {x} -59 {z} {{NoAI:1b,Tags:["t"],Silent:1b,PersistenceRequired:1b,NoGravity:1b,Invulnerable:0b{size}}}')
         return self.run(*commands)
 
     def kill(self, wait=1.5):
@@ -224,9 +271,8 @@ class Checks:
         self.default = self.config_file.read_text()
         listed = set(re.findall(r'^"?([\w:]+)"? = \{', self.default, re.M))
         check(listed == set(self.heads), 'the config lists every mob', listed ^ set(self.heads))
-        run('forceload add -16 -16 31 31', *[f'gamerule {rule} false' for rule in ('doMobSpawning', 'spawn_mobs', 'mobGriefing', 'mob_griefing')],
-            *[f'gamerule {rule} 0' for rule in ('maxEntityCramming', 'max_entity_cramming')])
-        mobs = sorted(self.heads)
+        self.prepare()
+        mobs = sorted(mob for mob in self.heads if ':' not in mob)
 
         # Wither skeletons also drop their skull in vanilla, so that one never counts as too many.
         skull = 'minecraft:wither_skeleton_skull'
@@ -240,7 +286,7 @@ class Checks:
 
         self.configure(chance='100.0', requirePlayerKill='false')
         self.summon(mobs)
-        heads, wanted = self.kill(), Counter(self.heads.values())
+        heads, wanted = self.kill(), Counter(self.heads[mob] for mob in mobs)
         check(not wanted - heads, 'every mob drops its head at 100%', f'missing {dict(wanted - heads)}')
         extra = heads - wanted
         del extra[skull]
@@ -305,8 +351,45 @@ class Checks:
         worn = run('data get entity @e[tag=d,limit=1] ' + ('equipment.head.id' if self.new else 'ArmorItems[3].id'))
         check(any('popoff:cow_head' in line for line in worn), 'a dispenser puts a head on', worn)
 
-        noise = [line[:250] for line in self.server.lines if re.search(r'ERROR|Exception|WARN|FATAL', line) and not HARMLESS.search(line)]
-        check(not noise, 'no warnings or errors in the log', noise[:6])
+        if self.mod_mobs:
+            self.everything_of_the_mod()
+        new = [line for line in noise(self.server) if without_numbers(line) not in self.known_noise]
+        check(not new, 'no warnings or errors in the log', new[:6])
+
+    def kill_slowly(self, mob, *commands, seconds=90):
+        """Kills one mob until it's really gone, and returns its heads. Some mobs take their time, or stand up again."""
+        self.clear()
+        # The game goes faster, from Minecraft 1.20.3 on. The wolf is far away, because some mobs explode.
+        self.run('tick rate 60', 'summon minecraft:wolf 28 -60 28 {NoAI:1b,Tags:["w"],Tame:1b,Owner:[I;1,2,3,4],Invulnerable:1b}')
+        # Selectors skip mobs that are dying, but not when they ask for one by its ID
+        self.run(f'summon {mob} 8 -59 8 {{NoAI:1b,Tags:["t"],Silent:1b,PersistenceRequired:1b,NoGravity:1b,UUID:[I;0,0,0,1]}}')
+        end = time.time() + seconds
+        while time.time() < end:
+            time.sleep(0.6)
+            if not any('t is here' in line for line in self.run(*commands, 'execute if entity 00000000-0000-0000-0000-000000000001 run say t is here')):
+                time.sleep(0.6)
+                return self.dropped()
+        raise RuntimeError(f'{mob} does not die')
+
+    def everything_of_the_mod(self):
+        """The same checks for the mobs of another mod, one by one."""
+        run, check = self.run, self.check
+        by_player = 'execute as @e[tag=w] run damage @e[tag=t,limit=1] 1000 minecraft:mob_attack by @s'
+        for mob in self.mod_mobs:
+            head = self.heads[mob]
+            self.configure(chance='100.0')
+            heads = self.kill_slowly(mob, by_player)
+            check(heads == {head: 1}, f'{mob} drops its head for a player\'s wolf', dict(heads))
+            heads = self.kill_slowly(mob, 'kill @e[tag=t]')
+            check(not heads, f'{mob} drops no head without a player', dict(heads))
+            self.configure(chance='100.0', off=(mob,))
+            heads = self.kill_slowly(mob, by_player)
+            check(not heads, f'{mob} can be switched off', dict(heads))
+        self.configure()
+        mob = self.mod_mobs[0]
+        answers = run(f'popoff mob {mob} chance 42.5')
+        check(f'"{mob}" = {{ enabled = true, chance = 42.5 }}' in self.config_file.read_text(), 'commands change the config of a mod\'s mob', answers)
+        self.clear()
 
 
 def test(target):
@@ -316,11 +399,22 @@ def test(target):
     try:
         if target.missing:
             raise RuntimeError(target.missing)
+        known_noise = set()
+        if target.mod:
+            # What the other mod warns about without Pop Off! doesn't count
+            target.install(pop_off=False)
+            server = target.start('log-without-popoff.txt')
+            server.wait_for_start()
+            checks = Checks(target, server)
+            checks.prepare()
+            for mob in checks.mod_mobs:
+                checks.kill_slowly(mob, 'kill @e[tag=t]')
+            server.stop()
+            known_noise, checks = {without_numbers(line) for line in noise(server)}, None
         target.install()
         server = target.start()
-        if server.wait(r'Done \(', timeout=300) is None:
-            raise RuntimeError('the server did not start:\n  ' + '\n  '.join(line[:250] for line in server.lines[-25:]))
-        checks = Checks(target, server)
+        server.wait_for_start()
+        checks = Checks(target, server, known_noise)
         checks.everything()
     except Exception as error:  # One broken server must not stop the others
         failed = (checks.failed if checks else []) + [f'{type(error).__name__}: {error}']
@@ -340,17 +434,25 @@ def main():
     parser.add_argument('--accept-eula', action='store_true', help='you agree to the Minecraft EULA')
     parser.add_argument('--minecraft', nargs='+', choices=supported, default=list(supported))
     parser.add_argument('--loader', nargs='+', choices=['fabric', 'forge', 'neoforge'], default=['fabric', 'forge', 'neoforge'])
+    parser.add_argument('--mod', choices=MODS['mods'], help='also install this mod, and test its mobs')
     parser.add_argument('--jars', type=Path, help='folder with the jars (default: the build folders)')
     parser.add_argument('--jobs', type=int, default=3, help='servers at the same time; each needs about 2 GB of memory')
     options = parser.parse_args()
     if not options.accept_eula:
         parser.error('running a server needs --accept-eula')
     jars = list(options.jars.rglob('popoff-*.jar') if options.jars else ROOT.glob('*/*/build/libs/popoff-*.jar'))
-    wanted = [(label, loader) for label in options.minecraft for loader in options.loader]
-    targets = [Target(label, loader, supported[label], jars, 25600 + i) for i, (label, loader) in enumerate(wanted)]
+    out = {label: ['fabric', 'forge', 'neoforge'] for label in supported}
+    if options.mod:
+        out = {label: list(files) for label, files in MODS['mods'][options.mod].items()}
+    wanted = [(label, loader) for label in options.minecraft for loader in options.loader if loader in out.get(label, ())]
+    # So tests with different mods can run at the same time
+    first_port = 25600 + 50 * ([None, *MODS['mods']].index(options.mod))
+    targets = [Target(label, loader, supported[label], jars, first_port + i, options.mod) for i, (label, loader) in enumerate(wanted)]
+    if not targets:
+        parser.error('there is nothing to test')
     with ThreadPoolExecutor(options.jobs) as pool:
         results = list(pool.map(test, targets))
-    left_out = len(supported) * 3 - len(targets)
+    left_out = sum(map(len, out.values())) - len(targets)
     if not all(results):
         sys.exit(f'{results.count(False)} of {len(results)} servers failed.')
     print('Everything passed.' + (f' ({left_out} servers were left out.)' if left_out else ''))

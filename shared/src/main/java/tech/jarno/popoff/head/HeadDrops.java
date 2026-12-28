@@ -2,6 +2,7 @@ package tech.jarno.popoff.head;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -31,7 +32,11 @@ public final class HeadDrops {
         boolean blownOff = source.getEntity() instanceof Creeper creeper && creeper.isPowered()
                 && config.dropsForChargedCreeper(id) && Compat.claimHeadDrop(creeper);
         int looting = source.getEntity() instanceof LivingEntity killer ? Compat.lootingLevel(killer) : 0;
-        if (blownOff || mob.getRandom().nextDouble() < config.dropChance(id, looting, killedByPlayer)) {
+        // Some mobs of other mods die in their own way, and then the game doesn't know who hit them last
+        boolean byPlayer = killedByPlayer || source.getEntity() instanceof Player
+                || source.getEntity() instanceof TamableAnimal pet && pet.isTame() && Compat.entityId(pet.getType()).equals("minecraft:wolf");
+        if (blownOff || mob.getRandom().nextDouble() < config.dropChance(id, looting, byPlayer)) {
+            // Empty when this version of another mod doesn't have the item. The game ignores that.
             Compat.dropItem(mob, new ItemStack(Compat.item(head.itemId())));
         }
     }

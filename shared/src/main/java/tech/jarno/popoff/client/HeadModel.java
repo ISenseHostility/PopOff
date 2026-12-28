@@ -3,6 +3,7 @@ package tech.jarno.popoff.client;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
+import tech.jarno.popoff.PopOff;
 import tech.jarno.popoff.compat.ClientCompat;
 import tech.jarno.popoff.head.HeadDefinition;
 
@@ -11,6 +12,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
  * Cuts the head out of a mob's own model. Together with the mob's own textures that makes every head match the game and
@@ -28,7 +30,16 @@ public final class HeadModel {
     }
 
     public static List<Layer> bake(HeadDefinition head, EntityModelSet models) {
-        return head.layers().stream().map(layer -> new Layer(layer, bake(head, layer, models))).toList();
+        List<Layer> layers = new ArrayList<>();
+        for (HeadDefinition.Layer layer : head.layers()) {
+            try {
+                layers.add(new Layer(layer, bake(head, layer, models)));
+            } catch (IllegalArgumentException | NoSuchElementException e) {
+                // Another version of the mob's mod can have another model. That must not stop the game.
+                PopOff.LOGGER.warn("Can't draw {} of the head of {}: {}", layer.model(), head.entityId(), e.getMessage());
+            }
+        }
+        return layers;
     }
 
     private static ModelPart bake(HeadDefinition head, HeadDefinition.Layer layer, EntityModelSet models) {
@@ -38,7 +49,7 @@ public final class HeadModel {
         } else {
             ModelPart model = models.bakeLayer(ClientCompat.modelLayer(layer.model()));
             for (String path : layer.parts()) {
-                parts.put(path, cutOut(model, path));
+                parts.put(path, cutOut(model, path, head.tilt()));
             }
             if (layer.hidden() != null) {
                 layer.hidden().forEach(path -> find(model, path).visible = false);
@@ -60,14 +71,14 @@ public final class HeadModel {
     }
 
     /** Takes a part out of the model, at the same place but without the tilt of the body or neck it is attached to. */
-    private static ModelPart cutOut(ModelPart model, String path) {
+    private static ModelPart cutOut(ModelPart model, String path, float tilt) {
         List<ModelPart> parents = new ArrayList<>();
         ModelPart part = model;
         for (String name : path.split("/")) {
             parents.add(0, part);
             part = part.getChild(name);
         }
-        part.xRot = 0;
+        part.xRot = (float) Math.toRadians(tilt);
         for (ModelPart parent : parents.subList(0, parents.size() - 1)) {
             ModelPart copy = new ModelPart(List.of(), Map.of("part", part));
             copy.setPos(parent.x, parent.y, parent.z);

@@ -48,7 +48,12 @@ public final class Compat {
     }
 
     public static Component entityName(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).getDescription();
+        // The registry answers with a pig when it doesn't know the mob
+        return hasEntity(id) ? BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).getDescription() : Component.literal(id);
+    }
+
+    public static boolean hasEntity(String id) {
+        return BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id));
     }
 
     public static Item item(String id) {

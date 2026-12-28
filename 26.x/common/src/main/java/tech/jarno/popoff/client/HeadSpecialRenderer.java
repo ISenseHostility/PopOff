@@ -40,7 +40,7 @@ public record HeadSpecialRenderer(List<HeadLayerModel> layers) implements NoData
         pose.scale(-1, -1, 1);
     }
 
-    /** @param mob the mob, without {@code minecraft:} */
+    /** @param mob the mob, as in {@code heads.json} */
     public record Unbaked(String mob) implements NoDataSpecialModelRenderer.Unbaked {
 
         public static final MapCodec<Unbaked> CODEC = Codec.STRING.fieldOf("mob").xmap(Unbaked::new, Unbaked::mob);
@@ -52,8 +52,12 @@ public record HeadSpecialRenderer(List<HeadLayerModel> layers) implements NoData
 
         @Override
         public HeadSpecialRenderer bake(SpecialModelRenderer.BakingContext context) {
-            HeadDefinition head = PopOff.heads().get("minecraft:" + mob);
-            return head == null || head.layers() == null ? null : new HeadSpecialRenderer(MobHeadRenderer.bake(head, context.entityModelSet()));
+            HeadDefinition head = PopOff.heads().get(mob.indexOf(':') < 0 ? "minecraft:" + mob : mob);
+            if (head == null || head.layers() == null) {
+                return null;
+            }
+            List<HeadLayerModel> layers = MobHeadRenderer.bake(head, context.entityModelSet());
+            return layers.isEmpty() ? null : new HeadSpecialRenderer(layers);
         }
     }
 }

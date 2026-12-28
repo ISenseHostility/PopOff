@@ -4,13 +4,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import tech.jarno.popoff.PopOff;
 import tech.jarno.popoff.compat.Compat;
 import tech.jarno.popoff.head.HeadDefinition;
 
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,8 +22,8 @@ import java.util.function.BiConsumer;
  */
 public final class PopOffContent {
 
-    /** The mobs of this version in alphabetical order. */
-    private static final List<HeadDefinition> SORTED = PopOff.heads().values().stream().sorted(Comparator.comparing(HeadDefinition::mob)).toList();
+    /** The mobs of this version and of the installed mods. */
+    private static final List<HeadDefinition> SORTED = PopOff.heads().values().stream().sorted(HeadDefinition.ORDER).toList();
 
     private static final Map<String, MobHeadBlock> BLOCKS = new LinkedHashMap<>();
     private static final Map<String, MobHeadItem> ITEMS = new LinkedHashMap<>();
@@ -56,10 +56,16 @@ public final class PopOffContent {
     }
 
     public static void registerCreativeTabs(BiConsumer<String, CreativeModeTab> registry) {
-        registry.accept("heads", PopOff.platform().fillCreativeTab(() -> SORTED.stream().map(HeadDefinition::itemId).distinct().map(Compat::item).toList())
+        registry.accept("heads", PopOff.platform().fillCreativeTab(PopOffContent::creativeTabItems)
                 .title(Component.translatable("itemGroup.popoff.heads"))
                 .icon(() -> new ItemStack(ITEMS.get("cow_head")))
                 .build());
+    }
+
+    /** Leaves out mobs and heads that are missing in the version of another mod that is installed. */
+    private static List<Item> creativeTabItems() {
+        return SORTED.stream().filter(head -> Compat.hasEntity(head.entityId())).map(HeadDefinition::itemId).distinct().map(Compat::item)
+                .filter(item -> item != Items.AIR).toList();
     }
 
     /** Call this when all items are registered. */

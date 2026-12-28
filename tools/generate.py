@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Resolves the table in heads.py for one Minecraft version and writes its heads.json.
 
-    generate.py <models.json> <client.jar> <output.json>
+    generate.py <models.json> <client.jar> <folder with mods> <output.json>
 
-models.json comes from DumpModels.java. Only names, sizes and texture paths end up in the output:
+models.json comes from the model dump in dump/, and the folder has the jars of the other mods. Only names, sizes and texture paths end up in the output:
 the models and textures themselves are always the ones from the player's own game.
 """
+import glob
 import io
 import json
 import math
@@ -14,7 +15,7 @@ import zipfile
 
 from PIL import Image
 
-from heads import HEADS
+from heads import HEADS, NO_HEAD
 
 PARTICLES = [f"{c}_{m}" for m in ("terracotta", "concrete", "wool") for c in
              ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
@@ -53,7 +54,7 @@ def resolve(root, names, what, within=None):
     return [p for p in dict.fromkeys(paths) if not any(p != q and p[:len(q)] == q for q in paths)]
 
 
-def boxes(root, paths, hidden):
+def boxes(root, paths, hidden, tilt=0):
     """The corners of every cube that is drawn, with the rotations of the parents removed."""
     corners = []
 
@@ -68,7 +69,7 @@ def boxes(root, paths, hidden):
     def enter(part, path, rot, pos, chosen):
         x, y, z, xr, yr, zr, scale = part["pose"]
         pos = tuple(pos[i] + sum(rot[i][k] * (x, y, z)[k] for k in range(3)) for i in range(3))
-        rot = matmul(rot, rotation(0 if chosen else xr, yr, zr))
+        rot = matmul(rot, rotation(math.radians(tilt) if chosen else xr, yr, zr))
         walk(part, path, [[v * scale for v in row] for row in rot], pos)
 
     for path in paths:
@@ -89,28 +90,39 @@ def average(image):
     return [sum(p[i] for p in pixels) / len(pixels) for i in range(3)] if pixels else [128, 128, 128]
 
 
-def main(models, jar, output):
-    models = json.load(open(models))
-    jar = zipfile.ZipFile(jar)
-    names = set(jar.namelist())
-    entities = {k.split(".")[2] for k in json.load(jar.open("assets/minecraft/lang/en_us.json")) if k.startswith("entity.minecraft.")}
+def split(name):
+    """The namespace and the rest: "cow" is from minecraft."""
+    return name.split(":") if ":" in name else ["minecraft", name]
+
+
+def main(models, jar, mods, output):
+    dump = json.load(open(models))
+    models, entities = dump["layers"], set(dump["mobs"])
+    files = {}
+    for file in (*sorted(glob.glob(f"{mods}/*.jar")), jar):
+        archive = zipfile.ZipFile(file)
+        files.update({name: archive for name in archive.namelist() if name.startswith("assets/")})
 
     def texture(options, folder="entity/"):
         for option in options.split("|"):
-            path = f"textures/{folder}{option}.png"
-            if f"assets/minecraft/{path}" in names:
-                return path
+            space, name = split(option)
+            path = f"textures/{folder}{name}.png"
+            if f"assets/{space}/{path}" in files:
+                return path if space == "minecraft" else f"{space}:{path}"
         raise SystemExit(f"no texture {options}")
 
     def image(path):
-        return Image.open(io.BytesIO(jar.read(f"assets/minecraft/{path}")))
+        space, name = split(path)
+        file = f"assets/{space}/{name}"
+        return Image.open(io.BytesIO(files[file].read(file)))
 
-    colours = {p: average(image(f"textures/block/{p}.png")) for p in PARTICLES if f"assets/minecraft/textures/block/{p}.png" in names}
+    colours = {p: average(image(f"textures/block/{p}.png")) for p in PARTICLES if f"assets/minecraft/textures/block/{p}.png" in files}
     lines = []
     for h in HEADS:
-        if h["mob"] not in entities:
+        if ":".join(split(h["mob"])) not in entities:
             continue
-        out = {"mob": h["mob"], "chance": h["chance"], "sound": "entity." + h["sound"]}
+        space, sound = split(h["sound"])
+        out = {"mob": h["mob"], "chance": h["chance"], "sound": ("" if space == "minecraft" else space + ":") + "entity." + sound}
         if h["vanilla"]:
             lines.append(json.dumps(out | {"vanilla": h["vanilla"]}))
             continue
@@ -122,15 +134,15 @@ def main(models, jar, output):
                 box = [(x + a, y - b, z + c) for a in (-4, 4) for b in (0, 8) for c in (-4, 4)]
                 full += box
                 continue
-            model = next((m for m in l["model"].split("|") if "minecraft:" + m in models), None)
+            model = next((m for m in l["model"].split("|") if ":".join(split(m)) in models), None)
             if not model:
                 raise SystemExit(f"{h['mob']}: no model {l['model']}")
-            root = models["minecraft:" + model]
+            root = models[":".join(split(model))]
             paths = resolve(root, l["parts"], h["mob"])
             hidden = resolve(root, l["hide"], h["mob"], paths) if l["hide"] else []
             overhang = [p for n in h["overhang"] for p in find(root, n.rstrip("?")) if any(p[:len(w)] == w for w in paths)]
-            solid += boxes(root, [p for p in paths if p not in overhang], hidden + overhang)
-            full += boxes(root, paths, hidden)
+            solid += boxes(root, [p for p in paths if p not in overhang], hidden + overhang, h["tilt"])
+            full += boxes(root, paths, hidden, h["tilt"])
             entry = {"model": model, "texture": texture(l["texture"]), "parts": ["/".join(p) for p in paths]}
             if hidden:
                 entry["hidden"] = ["/".join(p) for p in hidden]
@@ -161,10 +173,18 @@ def main(models, jar, output):
                 "offset": [r(-(b[0] + b[3]) / 2 * scale), r(-b[4] * scale), r(-(b[2] + b[5]) / 2 * scale)]}
         if h["turn"]:
             out["turn"] = h["turn"]
+        if h["tilt"]:
+            out["tilt"] = h["tilt"]
         out |= {"gui": [r(gui), r((8 - fh / 2) * math.cos(math.radians(30)) * gui)], "particle": particle, "layers": layers}
         lines.append(json.dumps(out))
+    # Every mob of a mod gets a head, or a line in NO_HEAD that says why not
+    known = {":".join(split(h["mob"])) for h in HEADS} | set(NO_HEAD)
+    spaces = {split(h["mob"])[0] for h in HEADS}
+    forgotten = sorted(e for e in entities - known if e.split(":")[0] in spaces)
+    if forgotten:
+        raise SystemExit(f"no head for {', '.join(forgotten)}")
     open(output, "w").write("[\n" + ",\n".join("  " + l for l in lines) + "\n]\n")
     print(f"{output}: {len(lines)} mobs, {sum('layers' in l for l in lines)} new heads")
 
 
-main(*sys.argv[1:4])
+main(*sys.argv[1:5])

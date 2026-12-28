@@ -18,6 +18,8 @@ public interface Platform {
 
     Path configFolder();
 
+    boolean isModLoaded(String mod);
+
     <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block[] blocks);
 
     /** Starts a creative tab with these items in it. */

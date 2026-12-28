@@ -12,7 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,8 +48,25 @@ class HeadsFileTest {
             JsonObject variants = read("/assets/popoff/blockstates/" + id + ".json").getAsJsonObject();
             assertNotNull(variants, id);
             assertNotNull(read("/assets/popoff/models/item/" + id + ".json"), id);
+            // The game complains about loot tables with items that don't exist, and these only exist when their mod is installed
+            boolean vanilla = mob.indexOf(':') < 0;
+            assertEquals(vanilla, Stream.of("loot_table", "loot_tables").anyMatch(folder ->
+                    HeadsFileTest.class.getResource("/data/popoff/" + folder + "/blocks/" + id + ".json") != null), id);
+            assertTrue(vanilla || id.startsWith(mob.replace(':', '_')), id);
         }
         assertTrue(mobs.size() > 75, "every mob of the game");
         assertTrue(mobs.contains("ender_dragon") && mobs.contains("warden") && mobs.contains("villager"));
+    }
+
+    @Test
+    void headsOfOtherModsAreOptionalInTags() throws IOException {
+        String folder = HeadsFileTest.class.getResource("/data/minecraft/tags/item/skulls.json") != null ? "item" : "items";
+        for (JsonElement value : read("/data/minecraft/tags/" + folder + "/skulls.json").getAsJsonObject().getAsJsonArray("values")) {
+            if (value.isJsonObject()) {
+                assertFalse(value.getAsJsonObject().get("required").getAsBoolean());
+            } else {
+                assertFalse(value.getAsString().startsWith("popoff:friendsandfoes_"), value.getAsString());
+            }
+        }
     }
 }

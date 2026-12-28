@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -17,11 +18,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import tech.jarno.popoff.compat.Compat;
 import tech.jarno.popoff.compat.HeadBlockBase;
 import tech.jarno.popoff.head.HeadDefinition;
+
+import java.util.List;
 
 /** A mob head. Stands on the ground in 16 directions, or hangs on a wall in 4. */
 public class MobHeadBlock extends HeadBlockBase implements EntityBlock {
@@ -60,6 +64,16 @@ public class MobHeadBlock extends HeadBlockBase implements EntityBlock {
     @Override
     public MutableComponent getName() {
         return Component.translatable(head.isSkull() ? "block.popoff.skull" : "block.popoff.head", Compat.entityName(head.entityId()));
+    }
+
+    /**
+     * Drops itself, like the loot tables of the vanilla mobs' heads do. The heads of other mods have none, because the game
+     * complains about loot tables with items that don't exist, and those heads only exist when their mod is installed.
+     */
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> drops = super.getDrops(state, params);
+        return drops.isEmpty() && !head.isVanillaMob() ? List.of(new ItemStack(this)) : drops;
     }
 
     @Override

@@ -18,10 +18,8 @@ public final class PopOff {
     public static final String MOD_ID = "popoff";
     public static final Logger LOGGER = LoggerFactory.getLogger("Pop Off!");
 
-    /** Every mob of this Minecraft version, by entity ID. */
-    private static final Map<String, HeadDefinition> HEADS = HeadDefinition.load().stream()
-            .collect(Collectors.toUnmodifiableMap(HeadDefinition::entityId, Function.identity()));
-
+    /** Every mob of this Minecraft version and of the supported mods that are installed, by entity ID. */
+    private static Map<String, HeadDefinition> heads = Map.of();
     private static Platform platform;
     private static PopOffConfig config;
 
@@ -31,7 +29,9 @@ public final class PopOff {
     /** Called first by every loader. */
     public static void init(Platform platform) {
         PopOff.platform = platform;
-        config = new PopOffConfig(platform.configFolder().resolve(MOD_ID + ".toml"), HEADS.values().stream()
+        heads = HeadDefinition.load().stream().filter(head -> head.isVanillaMob() || platform.isModLoaded(head.namespace()))
+                .collect(Collectors.toUnmodifiableMap(HeadDefinition::entityId, Function.identity()));
+        config = new PopOffConfig(platform.configFolder().resolve(MOD_ID + ".toml"), heads.values().stream()
                 .collect(Collectors.toMap(HeadDefinition::entityId, head -> new MobSettings(true, head.chance()))));
         loadConfig();
     }
@@ -58,6 +58,6 @@ public final class PopOff {
     }
 
     public static Map<String, HeadDefinition> heads() {
-        return HEADS;
+        return heads;
     }
 }

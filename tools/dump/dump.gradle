@@ -1,0 +1,73 @@
+// Starts a client with other mods and writes down all of its models. An init script for the Gradle builds, so it uses
+// their Minecraft and Fabric versions (or those in test/mods.json) without being part of them: see ../README.md.
+//
+//   ./gradlew -I ../tools/dump/dump.gradle :fabric:runDump -Pmods=<folder> -Pdump=<output.json>
+def here = buildscript.sourceFile.parentFile
+
+// Copies a mod, and the jars inside it next to it, because Loom leaves those out. The copy doesn't say which Loom made it:
+// ours refuses newer ones, although that doesn't matter for this.
+void copyMod(String name, byte[] jar, File folder) {
+    def input = new java.util.zip.ZipInputStream(new ByteArrayInputStream(jar))
+    new java.util.zip.ZipOutputStream(new File(folder, name).newOutputStream()).withCloseable { output ->
+        for (def entry = input.nextEntry; entry != null; entry = input.nextEntry) {
+            byte[] content = input.readAllBytes()
+            if (entry.name.startsWith('META-INF/jars/') && entry.name.endsWith('.jar')) {
+                copyMod(entry.name.tokenize('/').last(), content, folder)
+            } else if (entry.name == 'META-INF/MANIFEST.MF') {
+                def manifest = new java.util.jar.Manifest(new ByteArrayInputStream(content))
+                manifest.mainAttributes.remove(new java.util.jar.Attributes.Name('Fabric-Loom-Version'))
+                def bytes = new ByteArrayOutputStream()
+                manifest.write(bytes)
+                content = bytes.toByteArray()
+            }
+            output.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+            output.write(content)
+        }
+    }
+}
+
+allprojects { project ->
+    if (project.name != 'fabric') {
+        return
+    }
+    def setUp = {
+        // Newer versions of Loom have both names
+        if (project.sourceSets.findByName('dump')) {
+            return
+        }
+        // The mods can need newer versions than the build uses
+        def settings = new groovy.json.JsonSlurper().parse(new File(here, '../../test/mods.json')).settings
+        settings[project.minecraft_label]?.each { key, value -> project.ext.set(key, value) }
+        project.sourceSets {
+            dump {
+                java.srcDir new File(here, 'src')
+                resources.srcDir new File(here, 'resources')
+                compileClasspath += project.sourceSets.main.compileClasspath
+                runtimeClasspath += project.sourceSets.main.compileClasspath
+            }
+        }
+        def mods = project.files(project.fileTree(project.property('mods')) { include '*.jar' })
+        def remapped = project.configurations.findByName('modRuntimeOnly') != null
+        if (remapped) {
+            def copies = project.layout.buildDirectory.dir('dump-mods').get().asFile
+            project.delete(copies)
+            copies.mkdirs()
+            mods.each { copyMod(it.name, it.bytes, copies) }
+            mods = project.fileTree(copies)
+        }
+        project.dependencies.add(remapped ? 'modRuntimeOnly' : 'runtimeOnly', mods)
+        project.loom.runs {
+            dump {
+                client()
+                source project.sourceSets.dump
+                runDir 'runs/dump'
+                vmArg "-Dpopoff.dump=${project.property('dump')}"
+            }
+        }
+        project.afterEvaluate {
+            project.sourceSets.dump.runtimeClasspath += project.configurations.runtimeClasspath
+        }
+    }
+    project.pluginManager.withPlugin('fabric-loom', { setUp() })
+    project.pluginManager.withPlugin('net.fabricmc.fabric-loom', { setUp() })
+}

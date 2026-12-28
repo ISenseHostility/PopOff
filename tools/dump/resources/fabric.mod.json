@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "popoff_dump",
+  "version": "1",
+  "name": "Model dump",
+  "environment": "client",
+  "entrypoints": { "client": ["tech.jarno.popoff.dump.DumpModels"] }
+}

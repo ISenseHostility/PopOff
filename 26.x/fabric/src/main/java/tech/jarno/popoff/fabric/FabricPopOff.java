@@ -44,6 +44,11 @@ public class FabricPopOff implements ModInitializer, Platform {
     }
 
     @Override
+    public boolean isModLoaded(String mod) {
+        return FabricLoader.getInstance().isModLoaded(mod);
+    }
+
+    @Override
     public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block[] blocks) {
         return FabricBlockEntityTypeBuilder.create(factory::apply, blocks).build();
     }

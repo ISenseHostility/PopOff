@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -161,7 +162,7 @@ public final class PopOffConfig {
 
     private Map<String, MobSettings> sortedDefaults() {
         Map<String, MobSettings> sorted = new LinkedHashMap<>();
-        defaults.keySet().stream().sorted().forEach(mob -> sorted.put(mob, defaults.get(mob)));
+        defaults.keySet().stream().sorted(Comparator.comparing((String mob) -> !mob.startsWith(VANILLA)).thenComparing(Comparator.naturalOrder())).forEach(mob -> sorted.put(mob, defaults.get(mob)));
         return sorted;
     }
 
