@@ -2,6 +2,15 @@
 
 Every version of the mod is for all supported Minecraft versions and loaders.
 
+## 1.0.1
+
+Heads for the mobs of other mods, starting with two of them.
+
+- 🧩 **Friends & Foes:** 12 new heads on Minecraft 1.20.1 and 1.21.1, for the barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem and wildfire. On 26.1 and up there are 11, because the copper golem is a vanilla mob there.
+- 🧟 **Mutant Monsters:** 7 new heads, for the mutant creeper, mutant enderman, mutant snow golem, mutant zombie, creeper minion, endersoul clone and spider pig. The mutant skeleton uses the skull that mod already has. It always leaves that behind when it falls apart, so its extra chance starts at 0%.
+- ⚙️ Every one of those mobs has its own switch and chance in `config/popoff.toml`, and works with `/popoff mob`. Your current settings stay as they are.
+- 🪶 The other mods are optional. Their heads only show up in the game when you have the mod.
+
 ## 1.0.0
 
 The first release: every mob in Minecraft can lose its head.

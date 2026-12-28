@@ -33,6 +33,7 @@ You control the rules: rare pops, guaranteed pops or no pops at all, for every m
 <img src="branding/headers/features.png" alt="Features" width="100%">
 
 - **💀 Every vanilla mob:** all of them, from allay to zombified piglin, bosses included. That's 84 new heads on Minecraft 26.4, next to the ones the game already has.
+- **🧩 Other mods too:** mobs from [Friends & Foes](https://modrinth.com/mod/friends-and-foes) and [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) drop their heads as well. You don't need those mods to use Pop Off!.
 - **🎨 Straight from the mob:** every head is cut out of the mob's own model and uses its own texture. It looks exactly like the real thing, with your resource pack too.
 - **⚙️ Your rules:** set the drop chance per mob from 0% to 100%, or switch a mob off completely.
 - **🧱 Real blocks:** place heads on the floor in 16 directions, or hang them on a wall, just like vanilla heads.
@@ -63,7 +64,16 @@ These are the chances the mod starts out with. You can change every one of them.
 | **1%** | Magma cube, slime |
 | **0%** | Wither skeleton, because it already drops its skull 2.5% of the time in vanilla |
 
-Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4.
+And these are for the mobs of [other mods](#compatibility), if you have them:
+
+| Chance | Friends & Foes | Mutant Monsters |
+| ---: | --- | --- |
+| **25%** | Wildfire | Mutant creeper, mutant enderman, mutant snow golem, mutant zombie |
+| **10%** | Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem | Spider pig |
+| **5%** | | Creeper minion, endersoul clone |
+| **0%** | | Mutant skeleton, because it always leaves its skull behind when it falls apart |
+
+Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends & Foes is there up to 1.21.1.
 
 <a name="how-it-works"></a>
 <img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
@@ -128,11 +138,13 @@ chicken = { enabled = true, chance = 5.0 }
 villager = { enabled = false, chance = 10.0 }
 warden = { enabled = true, chance = 100.0 }
 # ... and so on, for every mob
+"friendsandfoes:crab" = { enabled = true, chance = 10.0 }
+# ... and the mobs of supported mods that you have
 ```
 
 In a hurry? `villager = false` and `chicken = 25` work too.
 
-Operators can do the same in the game:
+Operators can do the same in the game. For mobs of other mods, use the full name, like `friendsandfoes:crab`:
 
 | Command | What it does |
 | --- | --- |
@@ -144,7 +156,16 @@ Operators can do the same in the game:
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
 
-For now Pop Off! is about vanilla: mobs from other mods don't drop heads yet. That's planned for later.
+Mobs from these mods drop their own heads. This is what we tested it on:
+
+| Mod | Heads | Minecraft 1.20.1 | Minecraft 1.21.1 and 26.1.2 to 26.4.1 |
+| --- | ---: | --- | --- |
+| Friends & Foes ([Fabric](https://modrinth.com/mod/friends-and-foes), [Forge and NeoForge](https://modrinth.com/mod/friends-and-foes-forge)) | 12, or 11 on 26.x | Fabric, Forge, NeoForge | Fabric, NeoForge |
+| [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) | 7, and the mutant skeleton's own skull | Fabric, Forge, NeoForge | Fabric, NeoForge |
+
+You don't need any of them. When you add one, its heads show up in the creative tab and its mobs in the config. Illusions of players in Friends & Foes don't drop heads, because there are no player heads in this mod. If you take a mod away, its heads disappear from your world, but your settings stay in the config.
+
+Mobs from any other mod don't drop heads yet. Which one should be next? Tell us in an [issue](https://github.com/ISenseHostility/PopOff/issues).
 
 Otherwise it gets along with other mods. It doesn't change loot tables, so data packs and mods that do keep working. Resource packs that change how a mob looks change its head as well.
 
@@ -202,6 +223,8 @@ Once the jars are built, test them on real servers. This accepts the [Minecraft 
 ```bash
 python3 test/servertest.py --accept-eula
 ```
+
+Add `--mod friendsandfoes` or `--mod mutantmonsters` to test the heads of that mod.
 
 <details>
 <summary><b>Publishing a release</b></summary>
