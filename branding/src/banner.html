@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pop Off!: banner</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 512px; }
+  .title { position: absolute; left: 488px; top: 34px; }
+  .wordmark { font-size: 208px; --o: 8px; }
+  .tagline {
+    position: absolute; left: 496px; top: 256px;
+    font: 500 34px/1.3 'Pixelify Sans', sans-serif;
+    color: var(--cream); white-space: nowrap;
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 4px 4px 0 var(--ink), -4px 4px 0 var(--ink);
+  }
+  .tagline b { color: var(--gold); font-weight: 500; }
+  .chips { position: absolute; left: 496px; top: 370px; display: flex; gap: 16px; }
+  .chip { font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back">Pop Off!</span>
+      <span class="front"><i class="pop">Pop</i> <i class="gold">Off!</i></span>
+    </div>
+    <div class="tagline">Who needs loot when you can have heads?<br><b>Pop Off! and collect &rsquo;em all!</b></div>
+    <div class="chips"><span class="chip">Fabric</span><span class="chip">Forge</span><span class="chip">NeoForge</span></div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, glow, draw, S, burst, wallpaper, frame, scaled, rng, ready } = PX;
+  const W = 200, H = 64, SCALE = 8, FLOOR = 56;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+
+  // The trophy hall: wallpaper, panelling and a wooden floor.
+  wallpaper(c, W, H, [C.n2, C.n3, C.n4, C.n4, C.n5, C.n4]);
+  const inside = frame(c, W, H, 4, C.ink, null);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+  for (let x = 1; x < W - 1; x++) {
+    px(c, x, FLOOR - 1, C.woodDeep);
+    for (let y = FLOOR; y < H - 1; y++) {
+      if (!inner(x, y)) continue;
+      const row = Math.floor((y - FLOOR) / 3), seam = (x + row * 11) % 24 === 0 || (y - FLOOR) % 3 === 2;
+      px(c, x, y, y === FLOOR ? C.wood : seam ? C.woodDeep : C.woodDark);
+    }
+  }
+
+  // A warm light on the star of the show, and one on the wall of trophies.
+  glow(c, 31, 28, 34, [C.n4, C.n5, C.n6], (x, y) => inner(x, y) && y < FLOOR - 1);
+  glow(c, 169, 26, 34, [C.n5, C.n5, C.n6], (x, y) => inner(x, y) && y < FLOOR - 1);
+
+  // Pop! The creeper loses its head.
+  burst(c, 30, 21, 13, 21, 14, [C.goldLight, C.goldLight, C.gold, C.gold, '#ff9a2e', C.pop], 0.1, inner);
+  draw(c, S.neck(), 24, FLOOR - 9);
+  draw(c, S.spring(15), 26, FLOOR - 24);
+  draw(c, S.head('creeper', 4, 3), 22, 12);
+  const rand = rng(12);
+  [[6, 9], [8, 32], [52, 8], [54, 30], [11, 44], [49, 42], [4, 20], [57, 19]].forEach(([x, y]) => {
+    px(c, x, y, rand() > 0.5 ? C.goldLight : C.popLight);
+    px(c, x + (rand() > 0.5 ? 1 : -1), y + 1, C.gold);
+  });
+
+  // The collection.
+  [['pig', 153, 3], ['enderman', 175, 3], ['skeleton', 153, 28], ['fox', 175, 28]].forEach(([mob, x, y]) => draw(c, S.trophy(mob), x, y));
+
+  // Still waiting for a spot on the wall.
+  draw(c, S.head('slime'), 131, FLOOR - 13);
+
+  frame(c, W, H, 4, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

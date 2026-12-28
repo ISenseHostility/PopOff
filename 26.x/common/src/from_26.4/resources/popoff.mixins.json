@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "tech.jarno.popoff.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CreeperAccessor",
+    "EnderDragonMixin",
+    "LivingEntityMixin",
+    "NoteBlockMixin",
+    "VisibilityMixin"
+  ],
+  "client": [
+    "BlockEntityRenderersMixin",
+    "SpecialModelRenderersMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

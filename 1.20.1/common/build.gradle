@@ -1,0 +1,14 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+apply from: rootProject.file('../gradle/common-project.gradle')
+
+// Vanilla-only (no loader) Minecraft with official Mojang mappings for the shared code
+legacyForge {
+    mcpVersion = minecraft_version
+}
+
+dependencies {
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+}

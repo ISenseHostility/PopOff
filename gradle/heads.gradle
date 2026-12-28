@@ -1,0 +1,74 @@
+// Writes the files that are the same for every head: block states, item models, loot tables and tags.
+// The list of heads is made by tools/generate.py. heads_file (in the build's properties) says which one to use.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def headsFile = rootProject.file(heads_file)
+def generated = layout.buildDirectory.dir('generated/heads')
+// Resource and data packs changed over time; these say how this Minecraft version wants them.
+def itemDefinitions = (project.findProperty('item_definitions') ?: 'false').toBoolean()
+def lootFolder = project.findProperty('loot_folder') ?: 'loot_table'
+def tagFolder = project.findProperty('item_tag_folder') ?: 'item'
+def modId = mod_id
+
+def generateHeads = tasks.register('generateHeads') {
+    inputs.file(headsFile)
+    inputs.properties([itemDefinitions: itemDefinitions, lootFolder: lootFolder, tagFolder: tagFolder])
+    outputs.dir(generated)
+    doLast {
+        def root = generated.get().asFile
+        root.deleteDir()
+        def write = { String path, Object json ->
+            def file = new File(root, path)
+            file.parentFile.mkdirs()
+            file.setText(JsonOutput.toJson(json), 'UTF-8')
+        }
+        def mobs = new JsonSlurper().parse(headsFile)
+        write("${modId}/heads.json", mobs)
+
+        def heads = mobs.findAll { it.id }
+        heads.collect { it.particle }.unique().each {
+            write("assets/${modId}/models/block/${it}.json", [textures: [particle: "minecraft:block/${it}".toString()]])
+        }
+        heads.each { head ->
+            def (float width, float height, float depth) = head.size*.toFloat()
+            float largest = Math.max(height, Math.max(width, depth))
+            def display = { List rotation, float scale, float y -> [rotation: rotation, translation: [0, y, 0], scale: [scale, scale, scale]] }
+            float frame = Math.min(1f, (12 / largest) as float)
+            float shelf = Math.min(2f, (16 / largest) as float)
+            def model = [
+                    textures: [particle: "minecraft:block/${head.particle}".toString()],
+                    display : [
+                            gui                  : display([30, 45, 0], head.gui[0] as float, head.gui[1] as float),
+                            ground               : display([0, 0, 0], 0.5f, 3f),
+                            fixed                : display([0, 180, 0], frame, (8 - height / 2) * frame as float),
+                            thirdperson_righthand: display([45, 45, 0], 0.5f, 3f),
+                            // As big as a vanilla head on a player, with the bottom at the neck
+                            head                 : display([0, 180, 0], 1.9f, 7.6f)
+                    ]
+            ]
+            if (itemDefinitions) {
+                model.display.on_shelf = display([0, 0, 0], shelf, (8 - height / 2) * shelf as float)
+                write("assets/${modId}/items/${head.id}.json", [model: [type : 'minecraft:special', base: "${modId}:item/${head.id}".toString(),
+                                                                       model: [type: "${modId}:head".toString(), mob: head.mob]]])
+            } else {
+                model.parent = 'builtin/entity'
+            }
+            write("assets/${modId}/models/item/${head.id}.json", model)
+            write("assets/${modId}/blockstates/${head.id}.json", [variants: ['': [model: "${modId}:block/${head.particle}".toString()]]])
+            write("data/${modId}/${lootFolder}/blocks/${head.id}.json", [type : 'minecraft:block',
+                                                                       pools: [[rolls: 1, entries: [[type: 'minecraft:item', name: "${modId}:${head.id}".toString()]]]]])
+        }
+        // The tags vanilla heads are in: these can be put on a note block, and enchanted with curses.
+        def tag = [values: heads.collect { "${modId}:${it.id}".toString() }]
+        write("data/minecraft/tags/${tagFolder}/noteblock_top_instruments.json", tag)
+        write("data/minecraft/tags/${tagFolder}/skulls.json", tag)
+    }
+}
+
+sourceSets.main.resources.srcDir(generateHeads)
+artifacts {
+    commonResources(generated) {
+        builtBy generateHeads
+    }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pop Off!: footer</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 208px; }
+  .center { position: absolute; left: 0; width: 1600px; top: 30px; text-align: center; }
+  .wordmark { font-size: 100px; --o: 6px; }
+  .sub {
+    position: absolute; left: 0; width: 1600px; top: 140px; text-align: center;
+    font: 500 28px/1 'Pixelify Sans', sans-serif; color: var(--cream-dim);
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="center"><div class="wordmark">
+      <span class="back">Heads will roll</span>
+      <span class="front"><i class="gold">Heads will roll</i></span>
+    </div></div>
+    <div class="sub">Leave some room on the wall.</div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, draw, S, wallpaper, frame, scaled, ready } = PX;
+  const W = 200, H = 26, SCALE = 8, FLOOR = 21;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  wallpaper(c, W, H, [C.n1, C.n2, C.n3, C.n4]);
+  const inside = frame(c, W, H, 3, C.ink, null);
+  for (let x = 1; x < W - 1; x++) for (let y = FLOOR; y < H - 1; y++) {
+    if (inside(x, y)) px(c, x, y, y === FLOOR ? C.wood : (x + (y > 23 ? 11 : 0)) % 24 === 0 || y === 23 ? C.woodDeep : C.woodDark);
+  }
+  ['cow', 'sheep', 'zombie'].forEach((mob, i) => draw(c, S.head(mob), 5 + i * 16, FLOOR - 13));
+  ['spider', 'axolotl', 'bee'].forEach((mob, i) => draw(c, S.head(mob), 148 + i * 16, FLOOR - 13));
+  frame(c, W, H, 3, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

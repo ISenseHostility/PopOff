@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pop Off!: section header</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 160px; }
+  .title { position: absolute; left: 200px; top: 26px; }
+  .wordmark { font-size: 100px; --o: 6px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back"></span>
+      <span class="front"><i class="gold"></i></span>
+    </div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, glow, draw, S, wallpaper, frame, scaled, ready, param } = PX;
+  const W = 200, H = 20, SCALE = 8;
+  const title = param('title', 'Section');
+  const mobs = param('mobs', 'pig,zombie').split(',');
+  document.querySelector('.back').textContent = title;
+  document.querySelector('.front i').textContent = title;
+
+  document.fonts.ready.then(() => {
+    const art = canvas(W, H);
+    const c = art.getContext('2d');
+    wallpaper(c, W, H, [C.n5, C.n4, C.n3]);
+    const inside = frame(c, W, H, 3, C.ink, null);
+    for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.n6); px(c, x, H - 2, C.n1); }
+
+    // A shelf on the right with two heads.
+    const shelf = { x: W - 40, y: H - 4, w: 34 };
+    for (let x = shelf.x; x < shelf.x + shelf.w; x++) { px(c, x, shelf.y, C.woodLight); px(c, x, shelf.y + 1, C.woodDark); }
+    mobs.forEach((mob, i) => draw(c, S.head(mob), shelf.x + 1 + i * 17, shelf.y - 13));
+
+    // The icon on the left.
+    const icons = {
+      cup: S.trophyCup, star: S.star, sword: S.sword, puzzle: S.puzzle, question: S.question, hammer: S.hammer, bubble: S.bubble, shield: S.shield,
+      gear: () => S.gear(15), head: () => S.head('creeper'),
+      arrow: () => {
+        const a = S.arrow(), t = S.tray();
+        const data = Array.from({ length: a.h + t.h - 2 }, () => Array(t.w).fill(null));
+        const put = (spr, ox, oy) => spr.data.forEach((row, j) => row.forEach((col, i) => { if (col) data[oy + j][ox + i] = col; }));
+        put(t, 0, a.h - 2);
+        put(a, 1, 0);
+        return { w: t.w, h: data.length, data };
+      },
+    };
+    const spr = icons[param('icon', 'star')]();
+    glow(c, 12, 10, 11, [C.n5, C.n6], (x, y) => inside(x, y) && y > 1 && y < H - 2);
+    draw(c, spr, 3 + Math.floor((18 - spr.w) / 2), 1 + Math.floor((18 - spr.h) / 2));
+
+    frame(c, W, H, 3, C.ink, null);
+    document.getElementById('art').prepend(scaled(art, SCALE));
+    ready();
+  });
+</script>
+</body>
+</html>

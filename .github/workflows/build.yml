@@ -1,0 +1,50 @@
+name: Build
+# Builds and tests the mod for every Minecraft version and loader. The jars are attached to the run.
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'branding/**', 'curseforge.html']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { minecraft: '1.20.1', folder: '1.20.1', java: 21 }
+          - { minecraft: '1.21.1', folder: '1.21.1', java: 21 }
+          - { minecraft: '26.1', folder: '26.x', java: 25, args: '-Pmc=26.1' }
+          - { minecraft: '26.2', folder: '26.x', java: 25, args: '-Pmc=26.2' }
+          - { minecraft: '26.3', folder: '26.x', java: 25, args: '-Pmc=26.3' }
+          - { minecraft: '26.4', folder: '26.x', java: 25, args: '-Pmc=26.4' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          # The last one runs Gradle; 1.20.1 is compiled with Java 17
+          java-version: |
+            17
+            ${{ matrix.java }}
+      # Also checks that the Gradle wrappers are the official ones
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build
+        working-directory: ${{ matrix.folder }}
+        run: ./gradlew build ${{ matrix.args }} --stacktrace
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jars-${{ matrix.minecraft }}
+          path: |
+            ${{ matrix.folder }}/*/build/libs/popoff-*.jar
+            !${{ matrix.folder }}/common/**
+            !**/*-sources.jar
+          if-no-files-found: error

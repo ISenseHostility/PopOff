@@ -1,0 +1,58 @@
+name: Publish to CurseForge
+# Builds every jar and uploads it to CurseForge, with the notes from CHANGELOG.md.
+# Runs for tags like v1.0.0, or by hand from the Actions tab.
+#
+# Needs, under Settings > Secrets and variables > Actions:
+#   secret   CURSEFORGE_TOKEN        an API token (https://legacy.curseforge.com/account/api-tokens)
+#   variable CURSEFORGE_PROJECT_ID   the number under "About Project" on the CurseForge page
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Try it out: check everything, but upload nothing'
+        type: boolean
+        default: true
+      minecraft:
+        description: 'Minecraft versions: all, or a list like 1.20.1, 26.4.x'
+        type: string
+        default: all
+      loaders:
+        description: 'Loaders: all, or a list like fabric, neoforge'
+        type: string
+        default: all
+      release_type:
+        description: 'Release type'
+        type: choice
+        options: [release, beta, alpha]
+        default: release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-curseforge
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: jars-*
+          path: jars
+          merge-multiple: true
+      - name: Upload to CurseForge
+        run: node .github/scripts/publish-curseforge.mjs jars
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          MINECRAFT: ${{ inputs.minecraft || 'all' }}
+          LOADERS: ${{ inputs.loaders || 'all' }}
+          RELEASE_TYPE: ${{ inputs.release_type || 'release' }}

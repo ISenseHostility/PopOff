@@ -1,0 +1,9 @@
+{
+  "itemGroup.popoff.heads": "Pop Off!",
+  "block.popoff.head": "%s Head",
+  "block.popoff.skull": "%s Skull",
+  "commands.popoff.reload": "Reloaded config/popoff.toml",
+  "commands.popoff.unknown": "%s has no head that Pop Off! knows about",
+  "commands.popoff.mob.enabled": "%s drops its head %s%% of the time",
+  "commands.popoff.mob.disabled": "%s never drops its head (disabled, chance %s%%)"
+}

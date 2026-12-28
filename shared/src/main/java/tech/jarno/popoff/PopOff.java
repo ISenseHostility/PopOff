@@ -1,0 +1,63 @@
+package tech.jarno.popoff;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import tech.jarno.popoff.config.MobSettings;
+import tech.jarno.popoff.config.PopOffConfig;
+import tech.jarno.popoff.head.HeadDefinition;
+import tech.jarno.popoff.platform.Platform;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public final class PopOff {
+
+    public static final String MOD_ID = "popoff";
+    public static final Logger LOGGER = LoggerFactory.getLogger("Pop Off!");
+
+    /** Every mob of this Minecraft version, by entity ID. */
+    private static final Map<String, HeadDefinition> HEADS = HeadDefinition.load().stream()
+            .collect(Collectors.toUnmodifiableMap(HeadDefinition::entityId, Function.identity()));
+
+    private static Platform platform;
+    private static PopOffConfig config;
+
+    private PopOff() {
+    }
+
+    /** Called first by every loader. */
+    public static void init(Platform platform) {
+        PopOff.platform = platform;
+        config = new PopOffConfig(platform.configFolder().resolve(MOD_ID + ".toml"), HEADS.values().stream()
+                .collect(Collectors.toMap(HeadDefinition::entityId, head -> new MobSettings(true, head.chance()))));
+        loadConfig();
+    }
+
+    /** Reads the config file again and logs what is wrong with it. */
+    public static List<String> loadConfig() {
+        List<String> problems;
+        try {
+            problems = config.load();
+        } catch (IOException e) {
+            LOGGER.error("Can't read the config file", e);
+            return List.of(e.toString());
+        }
+        problems.forEach(problem -> LOGGER.warn("config/{}.toml: {}", MOD_ID, problem));
+        return problems;
+    }
+
+    public static Platform platform() {
+        return platform;
+    }
+
+    public static PopOffConfig config() {
+        return config;
+    }
+
+    public static Map<String, HeadDefinition> heads() {
+        return HEADS;
+    }
+}

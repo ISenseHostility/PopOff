@@ -1,0 +1,143 @@
+"""The hand-written table of every head in Pop Off!.
+
+generate.py turns it into one resolved heads.json per Minecraft version. Names that changed between
+versions are written as "new|old", and the first one that exists in a version is used there.
+
+    parts     model parts that make up the head; "?" marks one that not every version has
+    hide      parts inside those that are left out
+    overhang  parts that are drawn, but don't count for the size of the block
+    size      the longest side of the head in pixels (default: as in the game, but 6 to 13)
+"""
+
+HEADS = []
+
+
+def layer(model, texture, parts="head", hide="", type="cutout", tint=None, glow=False):
+    return dict(model=model, texture=texture, parts=parts.split(), hide=hide.split(), type=type, tint=tint, glow=glow)
+
+
+def head(mob, texture=None, parts="head", *more, model=None, chance=5, sound="ambient", hide="", type="cutout",
+         tint=None, glow=False, overhang="", size=None, turn=0, vanilla=None, skull=False, particle=None):
+    layers = [] if vanilla else [layer(model or f"{mob}#main", texture, parts, hide, type, tint, glow), *more]
+    HEADS.append(dict(mob=mob, id=None if vanilla else mob.removesuffix("_skeleton") + ("_skull" if skull else "_head"),
+                      vanilla=vanilla, chance=chance, sound=sound if "." in sound else f"{mob}.{sound}", layers=layers,
+                      overhang=overhang.split(), size=size, turn=turn, particle=particle))
+
+
+def eyes(model, texture, parts="head", hide="", type="eyes"):
+    return layer(model, texture, parts, hide, type)
+
+
+HUMAN = "head hat?"
+HORSE = "head upper_mouth"
+
+head("allay", "allay/allay", type="translucent", glow=True, chance=10, sound="ambient_without_item")
+head("armadillo", "armadillo/armadillo|armadillo", chance=10)
+head("axolotl", "axolotl/axolotl_lucy", chance=10, sound="idle_air", overhang="top_gills left_gills right_gills", size=8)
+head("bat", "bat/bat|bat", chance=10, overhang="right_ear left_ear")
+head("bee", "bee/bee", "body", hide="stinger", chance=10, sound="loop", size=9)
+head("blaze", "blaze/blaze|blaze", glow=True)
+head("bogged", "skeleton/bogged", HUMAN, layer("bogged#outer", "skeleton/bogged_overlay", HUMAN), skull=True,
+     overhang="mushrooms")
+head("breeze", "breeze/breeze", "head", eyes("breeze#eyes|breeze#main", "breeze/breeze_eyes", "eyes", type="emissive"), type="translucent",
+     hide="eyes", chance=10, sound="idle_ground")
+head("camel", "camel/camel", hide="bridle? reins?", chance=10)
+head("camel_husk", "camel/camel_husk", model="camel_husk#main|camel#main", chance=10)
+head("cat", "cat/cat_tabby|cat/tabby", chance=10)
+head("cave_spider", "spider/cave_spider", "head", eyes("spider#main", "spider/spider_eyes|spider_eyes"),
+     model="cave_spider#main|spider#main", sound="spider.ambient", size=7)
+head("chicken", "chicken/chicken_temperate|chicken", "head beak? red_thing?")
+head("cod", "fish/cod", "head nose", sound="flop")
+head("copper_golem", "copper_golem/copper_golem", "head", eyes("copper_golem#main", "copper_golem/copper_golem_eyes"),
+     chance=10, sound="hurt")
+head("cow", "cow/cow_temperate|cow/cow")
+head("creaking", "creaking/creaking", "head", eyes("creaking#eyes|creaking#main", "creaking/creaking_eyes"), chance=100)
+head("creeper", vanilla="creeper_head", sound="primed")
+head("dolphin", "dolphin/dolphin|dolphin", chance=10)
+head("donkey", "horse/donkey", HORSE, chance=10)
+head("drowned", "zombie/drowned", HUMAN, layer("drowned#outer", "zombie/drowned_outer_layer", HUMAN))
+head("elder_guardian", "guardian/guardian_elder|guardian_elder", "head", hide="tail0 tail? tail1? tail2?", chance=25,
+     overhang=" ".join(f"spike{i}" for i in range(12)), size=13)
+head("ender_dragon", vanilla="dragon_head", chance=100)
+head("enderman", "enderman/enderman", HUMAN, eyes("enderman#main", "enderman/enderman_eyes", HUMAN))
+head("endermite", "endermite/endermite|endermite", "segment0 segment1", chance=10)
+head("evoker", "illager/evoker", hide="hat? left_shoulder?", chance=10)
+head("fox", "fox/fox", chance=10)
+head("frog", "frog/frog_temperate|frog/temperate_frog", chance=10)
+head("frostbite", "zombie/frostbite", HUMAN, layer("frostbite#outer", "zombie/frostbite_outer_layer", HUMAN))
+head("ghast", "ghast/ghast", "body", chance=10)
+head("giant", vanilla="zombie_head", chance=25, sound="zombie.ambient")
+head("glow_squid", "squid/glow_squid", "body", glow=True, model="glow_squid#main|squid#main")
+head("goat", "goat/goat", chance=10, overhang="right_horn left_horn")
+head("guardian", "guardian/guardian|guardian", "head", hide="tail0 tail? tail1? tail2?", size=10,
+     overhang=" ".join(f"spike{i}" for i in range(12)))
+head("happy_ghast", "ghast/happy_ghast", "body", chance=10)
+head("hoglin", "hoglin/hoglin", overhang="right_ear left_ear")
+head("horse", "horse/horse_brown", HORSE, chance=10)
+head("husk", "zombie/husk", HUMAN)
+head("illusioner", "illager/illusioner", chance=25, hide="left_shoulder?")
+head("iron_golem", "iron_golem/iron_golem", sound="hurt")
+head("llama", "llama/llama_creamy|llama/creamy", chance=10)
+head("magma_cube", "slime/magmacube", "cube0 cube1 cube2 cube3 cube4 cube5 cube6 cube7 inside_cube", glow=True, chance=1,
+     sound="squish")
+head("mooshroom", "cow/mooshroom_red|cow/red_mooshroom", "head", layer("cross", "block/red_mushroom", "0,0,-11"),
+     chance=10, sound="cow.ambient")
+head("mule", "horse/mule", HORSE, chance=10)
+head("nautilus", "nautilus/nautilus", "shell body", chance=10, turn=180)
+head("ocelot", "cat/ocelot", chance=10)
+head("panda", "panda/panda", chance=10)
+head("parched", "skeleton/parched", HUMAN, skull=True)
+head("parrot", "parrot/parrot_red_blue", chance=10, overhang="feather")
+head("phantom", "phantom/phantom|phantom", "head", eyes("phantom#main", "phantom/phantom_eyes|phantom_eyes"))
+head("pig", "pig/pig_temperate|pig/pig")
+head("piglin", vanilla="piglin_head")
+head("piglin_brute", "piglin/piglin_brute", HUMAN, chance=10)
+head("pillager", "illager/pillager", hide="hat? left_shoulder?")
+head("polar_bear", "bear/polarbear", chance=10)
+head("pufferfish", "fish/pufferfish", " ".join(f"{a}_{b}_fin" for a in ("top", "bottom") for b in ("front", "middle", "back"))
+     + " " + " ".join(f"{a}_{b}_fin" for a in ("left", "right") for b in ("front", "back", "blue")) + " body",
+     model="pufferfish_big#main", sound="blow_out")
+head("rabbit", "rabbit/rabbit_brown|rabbit/brown", "head right_ear? left_ear? nose?")
+head("ravager", "illager/ravager", chance=10, overhang="right_horn left_horn")
+head("salmon", "fish/salmon", "head", sound="flop")
+head("sheep", "sheep/sheep", "head", layer("sheep#wool|sheep#fur", "sheep/sheep_wool|sheep/sheep_fur"))
+head("shulker", "shulker/shulker", chance=5)
+head("silverfish", "silverfish/silverfish|silverfish", "segment0 segment1 segment2 layer2")
+head("skeleton", vanilla="skeleton_skull")
+head("skeleton_horse", "horse/horse_skeleton", HORSE, chance=10)
+HEADS[-1]["id"] = "skeleton_horse_skull"
+head("slime", "slime/slime", "cube left_eye right_eye mouth", layer("slime#outer", "slime/slime", "cube", type="translucent"),
+     chance=1, sound="squish")
+head("sniffer", "sniffer/sniffer", chance=10, sound="idle", overhang="right_ear left_ear")
+head("snow_golem", "snow_golem/snow_golem|snow_golem")
+head("spider", "spider/spider", "head", eyes("spider#main", "spider/spider_eyes|spider_eyes"))
+head("squid", "squid/squid", "body")
+head("stray", "skeleton/stray", HUMAN, layer("stray#outer", "skeleton/stray_overlay", HUMAN), skull=True)
+head("strider", "strider/strider", "body", overhang=" ".join(f"{a}_{b}_bristle" for a in ("left", "right") for b in ("top", "middle", "bottom")))
+head("sulfur_cube", "sulfur_cube/sulfur_cube_inner", "cube",
+     layer("sulfur_cube#main", "sulfur_cube/sulfur_cube_outer", "cube", type="translucent"), model="sulfur_cube#inner",
+     type="translucent", sound="squish", size=9)
+head("tadpole", "tadpole/tadpole", "body", sound="flop")
+head("trader_llama", "llama/llama_creamy|llama/creamy", "head",
+     layer("llama#decor", "equipment/llama_body/trader_llama|llama/decor/trader_llama"), model="llama#main", chance=10,
+     sound="llama.ambient")
+head("tropical_fish", "fish/tropical_a", "body top_fin left_fin right_fin",
+     layer("tropical_fish_small#pattern", "fish/tropical_a_pattern_1", "body top_fin left_fin right_fin", tint="F9FFFE"),
+     model="tropical_fish_small#main", tint="F9801D", sound="flop", particle="orange_concrete")
+head("turtle", "turtle/turtle|turtle/big_sea_turtle", chance=10, sound="ambient_land")
+head("vex", "illager/vex", type="translucent", glow=True)
+head("villager", "villager/villager", hide="hat", chance=10)
+head("vindicator", "illager/vindicator", hide="hat? left_shoulder?")
+head("wandering_trader", "wandering_trader/wandering_trader|wandering_trader", hide="hat_rim", chance=10)
+head("warden", "warden/warden", "head", eyes("warden#main", "warden/warden_bioluminescent_layer", type="emissive"),
+     chance=100, overhang="right_tendril left_tendril", size=11)
+head("witch", "witch/witch|witch", overhang="hat_rim? hat2")
+head("wither", "wither/wither", "center_head", chance=100)
+head("wither_skeleton", vanilla="wither_skeleton_skull", chance=0)
+head("wolf", "wolf/wolf", "real_head", chance=10)
+head("zoglin", "hoglin/zoglin", overhang="right_ear left_ear")
+head("zombie", vanilla="zombie_head")
+head("zombie_horse", "horse/horse_zombie", HORSE, chance=10)
+head("zombie_nautilus", "nautilus/zombie_nautilus", "shell body", turn=180)
+head("zombie_villager", "zombie_villager/zombie_villager", "head hat?", hide="hat_rim?")
+head("zombified_piglin", "piglin/zombified_piglin", HUMAN)

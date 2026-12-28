@@ -1,0 +1,48 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+apply from: rootProject.file('../gradle/loader-project.gradle')
+
+mixin {
+    add(sourceSets.main, "${mod_id}.refmap.json")
+    config("${mod_id}.mixins.json")
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = file('runs/server')
+            programArgument('--nogui')
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+jar {
+    manifest.attributes(['MixinConfigs': "${mod_id}.mixins.json"])
+}
+
+// Forge ignores a mixin config's refmap key when it is missing, so the shared config is pointed at it here
+processResources {
+    inputs.property('commonMixinRefmap', "${mod_id}.refmap.json")
+    filesMatching("${mod_id}.mixins.json") {
+        filter { String line -> line.contains('"package"') ? "  \"refmap\": \"${mod_id}.refmap.json\",\n${line}" : line }
+    }
+}

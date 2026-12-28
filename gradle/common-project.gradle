@@ -1,0 +1,39 @@
+// The common project of a build: vanilla-only code and resources, plus the shared/ folder that all builds use.
+// Its source folders are handed to the loader projects, which compile them into their own jar.
+apply from: rootProject.file('../gradle/common.gradle')
+
+sourceSets.main {
+    java.srcDir(rootProject.file('../shared/src/main/java'))
+    resources.srcDir(rootProject.file('../shared/src/main/resources'))
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    sourceSets.main.java.srcDirs.findAll { it.exists() }.each { commonJava it }
+    sourceSets.main.resources.srcDirs.findAll { it.exists() }.each { commonResources it }
+}
+
+apply from: rootProject.file('../gradle/heads.gradle')
+
+// Unit tests of the code that doesn't need a running game, on every Minecraft version
+sourceSets.test.java.srcDir(rootProject.file('../shared/src/test/java'))
+
+dependencies {
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}

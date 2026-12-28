@@ -1,0 +1,49 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[7.0.42,8)'
+}
+
+apply from: rootProject.file('../gradle/loader-project.gradle')
+
+// Forge reads mixin configs from the jar manifest (mods.toml [[mixins]] is NeoForge only)
+jar {
+    manifest.attributes([
+            'MixinConfigs': "${mod_id}.mixins.json"
+    ])
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            // Dev runs don't read the mixin configs from the jar manifest
+            args "--mixin.config=${mod_id}.mixins.json"
+        }
+        register('client') {
+            workingDir.convention layout.projectDirectory.dir('runs/client')
+        }
+        register('server') {
+            workingDir.convention layout.projectDirectory.dir('runs/server')
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    maven minecraft.mavenizer
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    // Checks the event listeners at compile time (Forge EventBus 7)
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.0'
+}
+
+// ForgeGradle needs classes and resources in the same folder for dev runs
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
