@@ -3,12 +3,11 @@
 <img src="branding/banner.png" alt="Pop Off! Who needs loot when you can have heads? Pop Off! and collect 'em all!" width="100%">
 
 [![Download on CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=for-the-badge&logo=curseforge&logoColor=white&labelColor=441222)](https://www.curseforge.com/minecraft/mc-mods/pop-off)
-[![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/PopOff?style=for-the-badge&label=Release&labelColor=441222&color=ff5747)](https://github.com/ISenseHostility/PopOff/tags)
+[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FISenseHostility%2FPopOff%2FHEAD%2Fmod.properties&search=mod_version%3D%28%5CS%2B%29&replace=%241&label=Version&style=for-the-badge&labelColor=441222&color=ff5747)](CHANGELOG.md)
 [![Minecraft LTS: 1.20.1, 1.21.1, 26.x](https://img.shields.io/badge/Minecraft%20LTS-1.20.1%20%7C%201.21.1%20%7C%2026.x-5cc24c?style=for-the-badge&labelColor=441222)](#supported-versions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffc83d?style=for-the-badge&labelColor=441222)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/pop-off"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
-<br>
 <a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
 <a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
 <a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
