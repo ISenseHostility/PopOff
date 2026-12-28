@@ -181,6 +181,7 @@ Every Minecraft line has its own Gradle build in this repository, and they share
 | [`shared/`](shared) | Code, translations and tests for every version |
 | [`1.20.1/`](1.20.1), [`1.21.1/`](1.21.1), [`26.x/`](26.x) | One build per Minecraft line, with `common`, `fabric`, `forge` and `neoforge` projects |
 | [`mod.properties`](mod.properties) | The mod's version, name and description |
+| [`test/`](test) | A test that runs the built jars on real servers, for every version and loader |
 | [`tools/`](tools) | The table of heads, and the scripts that work out their size and position |
 | [`branding/`](branding) | Everything pixelated on this page |
 
@@ -194,6 +195,12 @@ The `26.x` build makes jars for the newest Minecraft version. Choose another one
 
 ```bash
 cd 26.x && ./gradlew build -Pmc=26.1
+```
+
+Once the jars are built, test them on real servers. This accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for those servers, and needs Python and Java 17, 21 and 25:
+
+```bash
+python3 test/servertest.py --accept-eula
 ```
 
 <details>
