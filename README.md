@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.png" alt="Pop Off! Who needs loot when you can have heads? Pop Off! and collect 'em all!" width="100%">
+<img src="branding/banner.gif" alt="Pop Off! Who needs loot when you can have heads? Pop Off! and collect 'em all!" width="100%">
 
 [![Download on CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=for-the-badge&logo=curseforge&logoColor=white&labelColor=441222)](https://www.curseforge.com/minecraft/mc-mods/pop-off)
 [![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FISenseHostility%2FPopOff%2FHEAD%2Fmod.properties&search=mod_version%3D%28%5CS%2B%29&replace=%241&label=Version&style=for-the-badge&labelColor=441222&color=ff5747)](CHANGELOG.md)
@@ -21,7 +21,7 @@
 </div>
 
 <a name="about"></a>
-<img src="branding/headers/about.png" alt="About" width="100%">
+<img src="branding/headers/about.gif" alt="About" width="100%">
 
 **Who needs loot when you can have heads?** With **Pop Off!** every mob in Minecraft can drop its head, from the chicken in your backyard to the warden you should have left alone. Put them on the floor, hang them on the wall, or wear them yourself.
 
@@ -30,7 +30,7 @@ You control the rules: rare pops, guaranteed pops or no pops at all, for every m
 <img src="branding/screenshots/trophy-hall.png" alt="A trophy hall in Minecraft, with mob heads on the walls and the floor" width="100%">
 
 <a name="features"></a>
-<img src="branding/headers/features.png" alt="Features" width="100%">
+<img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **💀 Every vanilla mob:** all of them, from allay to zombified piglin, bosses included. That's 84 new heads on Minecraft 26.4, next to the ones the game already has.
 - **🧩 Other mods too:** mobs from [Friends & Foes](https://modrinth.com/mod/friends-and-foes) and [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) drop their heads as well. You don't need those mods to use Pop Off!.
@@ -47,7 +47,7 @@ You control the rules: rare pops, guaranteed pops or no pops at all, for every m
 - **🪶 No library needed:** just the mod, plus Fabric API if you play on Fabric.
 
 <a name="the-heads"></a>
-<img src="branding/headers/the-heads.png" alt="The heads" width="100%">
+<img src="branding/headers/the-heads.gif" alt="The heads" width="100%">
 
 <img src="branding/screenshots/all-heads.png" alt="The heads Pop Off! adds" width="100%">
 
@@ -76,7 +76,7 @@ And these are for the mobs of [other mods](#compatibility), if you have them:
 Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends & Foes is there up to 1.21.1.
 
 <a name="how-it-works"></a>
-<img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
+<img src="branding/headers/how-it-works.gif" alt="How it works" width="100%">
 
 When a mob dies, the mod rolls the dice: the chance from the config, plus one percentage point for every level of Looting on your weapon. If you're lucky, the head drops with the rest of the loot.
 
@@ -94,7 +94,7 @@ The `doMobLoot` game rule (`mob_drops` in 26.x) also works for heads: no loot, n
 > Want a head for sure? Lead the mob to a creeper in a thunderstorm, and wait for the lightning.
 
 <a name="installation"></a>
-<img src="branding/headers/installation.png" alt="Installation" width="100%">
+<img src="branding/headers/installation.gif" alt="Installation" width="100%">
 
 1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for your Minecraft version.
 2. Download Pop Off! for that version and loader from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/pop-off) and put it in your `mods` folder.
@@ -103,7 +103,7 @@ The `doMobLoot` game rule (`mob_drops` in 26.x) also works for heads: no loot, n
 Playing multiplayer? The server and all players need the mod, because it adds blocks. The server's config decides about the drops.
 
 <a name="supported-versions"></a>
-<img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
+<img src="branding/headers/supported-versions.gif" alt="Supported versions" width="100%">
 
 These Minecraft versions have long-term support (**LTS**): they all get new features and bug fixes.
 
@@ -116,7 +116,7 @@ These Minecraft versions have long-term support (**LTS**): they all get new feat
 ¹ NeoForge for 1.20.1 runs Forge mods, so use the Forge file.
 
 <a name="configuration"></a>
-<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+<img src="branding/headers/configuration.gif" alt="Configuration" width="100%">
 
 The config is `config/popoff.toml`. It's created the first time you start the game with the mod. Save your changes and run `/popoff reload`, or restart.
 
@@ -154,7 +154,7 @@ Operators can do the same in the game. For mobs of other mods, use the full name
 | `/popoff reload` | Reads the config file again |
 
 <a name="compatibility"></a>
-<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+<img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 Mobs from these mods drop their own heads. This is what we tested it on:
 
@@ -172,7 +172,7 @@ Otherwise it gets along with other mods. It doesn't change loot tables, so data 
 For pack makers: all heads are in the item tag `minecraft:skulls` on Minecraft 1.21.1 and up, and in `minecraft:noteblock_top_instruments`.
 
 <a name="faq"></a>
-<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+<img src="branding/headers/faq.gif" alt="FAQ" width="100%">
 
 **Can I turn it off for one mob?**
 Yes. Set `enabled = false` behind the mob in the config, or run `/popoff mob <mob> enabled false`.
@@ -193,7 +193,7 @@ Yes. There's no world generation, so nothing in your world changes. If you ever 
 Please do! The texts are in [`shared/src/main/resources/assets/popoff/lang`](shared/src/main/resources/assets/popoff/lang). Open an issue or a pull request with your changes.
 
 <a name="building-from-source"></a>
-<img src="branding/headers/building.png" alt="Building from source" width="100%">
+<img src="branding/headers/building.gif" alt="Building from source" width="100%">
 
 Every Minecraft line has its own Gradle build in this repository, and they share as much code as they can:
 
@@ -246,10 +246,10 @@ For every release:
 </details>
 
 <a name="support"></a>
-<img src="branding/headers/support.png" alt="Support" width="100%">
+<img src="branding/headers/support.gif" alt="Support" width="100%">
 
 Found a bug, or have an idea? Open an [issue](https://github.com/ISenseHostility/PopOff/issues). Please include your Minecraft version, your mod loader and a log if something crashed.
 
 Pop Off! is available under the [MIT License](LICENSE). It isn't an official Minecraft product, and it isn't approved by or associated with Mojang or Microsoft.
 
-<img src="branding/footer.png" alt="Heads will roll" width="100%">
+<img src="branding/footer.gif" alt="Heads will roll" width="100%">
