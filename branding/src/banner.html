@@ -32,48 +32,67 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, glow, draw, S, burst, wallpaper, frame, scaled, rng, ready } = PX;
+  const { C, px, mix, glow, draw, S, burst, wallpaper, frame, rng, clock, loop, part, hop, blink, show } = PX;
   const W = 200, H = 64, SCALE = 8, FLOOR = 56;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
 
-  // The trophy hall: wallpaper, panelling and a wooden floor.
-  wallpaper(c, W, H, [C.n2, C.n3, C.n4, C.n4, C.n5, C.n4]);
-  const inside = frame(c, W, H, 4, C.ink, null);
-  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
-  for (let x = 1; x < W - 1; x++) {
-    px(c, x, FLOOR - 1, C.woodDeep);
-    for (let y = FLOOR; y < H - 1; y++) {
-      if (!inner(x, y)) continue;
-      const row = Math.floor((y - FLOOR) / 3), seam = (x + row * 11) % 24 === 0 || (y - FLOOR) % 3 === 2;
-      px(c, x, y, y === FLOOR ? C.wood : seam ? C.woodDeep : C.woodDark);
+  // The creeper's head sinks onto its spring, and at frame POP it shoots up again.
+  const POP = 22;
+  /** Swings around 0, less and less, from `high` at frame `from` on. */
+  const settle = (from, high, slow) => (clock.at < from ? 0 : high * Math.exp((from - clock.at) / slow) * Math.cos(2 * Math.PI * (clock.at - from) / 11));
+  const ease = (t) => t * t * (3 - 2 * t);
+  const press = () => (clock.at < POP ? ease(part(8, 11)) : 1 - part(POP, 3));
+
+  show(W, H, SCALE, (c) => {
+    // The trophy hall: wallpaper, panelling and a wooden floor.
+    wallpaper(c, W, H, [C.n2, C.n3, C.n4, C.n4, C.n5, C.n4]);
+    const inside = frame(c, W, H, 4, C.ink, null);
+    const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+    for (let x = 1; x < W - 1; x++) {
+      px(c, x, FLOOR - 1, C.woodDeep);
+      for (let y = FLOOR; y < H - 1; y++) {
+        if (!inner(x, y)) continue;
+        const row = Math.floor((y - FLOOR) / 3), seam = (x + row * 11) % 24 === 0 || (y - FLOOR) % 3 === 2;
+        px(c, x, y, y === FLOOR ? C.wood : seam ? C.woodDeep : C.woodDark);
+      }
     }
-  }
 
-  // A warm light on the star of the show, and one on the wall of trophies.
-  glow(c, 31, 28, 34, [C.n4, C.n5, C.n6], (x, y) => inner(x, y) && y < FLOOR - 1);
-  glow(c, 169, 26, 34, [C.n5, C.n5, C.n6], (x, y) => inner(x, y) && y < FLOOR - 1);
+    // A warm light on the star of the show, and one on the wall of trophies.
+    glow(c, 31, 28, 34, [C.n4, C.n5, C.n6], (x, y) => inner(x, y) && y < FLOOR - 1);
+    glow(c, 169, 26, 34, [C.n5, C.n5, C.n6], (x, y) => inner(x, y) && y < FLOOR - 1);
 
-  // Pop! The creeper loses its head.
-  burst(c, 30, 21, 13, 21, 14, [C.goldLight, C.goldLight, C.gold, C.gold, '#ff9a2e', C.pop], 0.1, inner);
-  draw(c, S.neck(), 24, FLOOR - 9);
-  draw(c, S.spring(15), 26, FLOOR - 24);
-  draw(c, S.head('creeper', 4, 3), 22, 12);
-  const rand = rng(12);
-  [[6, 9], [8, 32], [52, 8], [54, 30], [11, 44], [49, 42], [4, 20], [57, 19]].forEach(([x, y]) => {
-    px(c, x, y, rand() > 0.5 ? C.goldLight : C.popLight);
-    px(c, x + (rand() > 0.5 ? 1 : -1), y + 1, C.gold);
-  });
+    // Pop! The creeper loses its head. The burst shrinks while it is on its spring, and turns by one of its points.
+    const down = press(), size = 1 - down + settle(POP + 3, 0.09, 6);
+    if (size > 0.2) burst(c, 30, 21 + 9 * down, 13 * size, 21 * size, 14, [C.goldLight, C.goldLight, C.gold, C.gold, '#ff9a2e', C.pop], 0.1 + 2 * Math.PI / 14 * loop(), inner);
+    const spring = Math.round(-6 * down + settle(POP + 3, 4, 7)), head = Math.round(-11 * down + settle(POP + 3, 7, 8));
+    draw(c, S.neck(), 24, FLOOR - 9);
+    draw(c, S.spring(15 + spring), 26, FLOOR - 24 - spring);
+    const fuse = clock.at < POP ? 0.2 * Math.round(part(11, 11) * (1 - Math.cos(2 * Math.PI * (clock.at - 11) / 6))) : 0; // it flashes, as creepers do
+    const creeper = S.head('creeper', 4, 3);
+    creeper.data = creeper.data.map((row) => row.map((color) => (color && color !== C.ink ? mix(color, '#ffffff', fuse) : color)));
+    draw(c, creeper, 22, 12 - head);
 
-  // The collection.
-  [['pig', 153, 3], ['enderman', 175, 3], ['skeleton', 153, 28], ['fox', 175, 28]].forEach(([mob, x, y]) => draw(c, S.trophy(mob), x, y));
+    // Confetti: it sinks down and is gone, until the next pop throws it back up.
+    const rand = rng(12), when = rng(3);
+    [[6, 9], [8, 32], [52, 8], [54, 30], [11, 44], [49, 42], [4, 20], [57, 19]].forEach(([x, y]) => {
+      const tones = [rand() > 0.5 ? C.goldLight : C.popLight, C.gold], tail = rand() > 0.5 ? 1 : -1, gone = 9 + Math.floor(when() * 9);
+      if (clock.at >= gone && clock.at < POP + 1) return;
+      const fly = clock.at > POP ? 0.45 + 0.55 * (1 - (1 - part(POP, 13)) ** 3) : 1, sink = clock.at < POP ? Math.floor(clock.at / 4) : 0;
+      const i = Math.round(30 + (x - 30) * fly), j = Math.round(23 + (y - 23) * fly) + sink;
+      px(c, i, j, tones[0]);
+      px(c, i + tail, j + 1, tones[1]);
+    });
 
-  // Still waiting for a spot on the wall.
-  draw(c, S.head('slime'), 131, FLOOR - 13);
+    // The collection. The pop makes them jump, and now and then they blink.
+    [['pig', 153, 3, 5, 26], ['enderman', 175, 3, 13, 28], ['skeleton', 153, 28, 36, 27], ['fox', 175, 28, 9, 29]].forEach(([mob, x, y, eyes, jump]) => {
+      const chatter = mob === 'skeleton' && blink(eyes + 3, eyes + 6);
+      draw(c, S.trophy(mob, hop(jump, 6, 1), chatter || blink(eyes, eyes + (mob === 'fox' ? 30 : 0))), x, y);
+    });
 
-  frame(c, W, H, 4, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+    // Still waiting for a spot on the wall.
+    draw(c, S.head('slime', 3, 2, blink(6, 34)), 131, FLOOR - 13 - hop(25, 8, 3));
+
+    frame(c, W, H, 4, C.ink, null);
+  }, 48);
 </script>
 </body>
 </html>

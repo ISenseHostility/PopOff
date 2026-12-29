@@ -21,46 +21,59 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, glow, draw, S, wallpaper, frame, scaled, ready, param } = PX;
+  const { C, px, glow, draw, S, wallpaper, frame, sway, loop, hop, blink, glint, show, param } = PX;
   const W = 200, H = 20, SCALE = 8;
   const title = param('title', 'Section');
   const mobs = param('mobs', 'pig,zombie').split(',');
   document.querySelector('.back').textContent = title;
   document.querySelector('.front i').textContent = title;
 
-  document.fonts.ready.then(() => {
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+  document.fonts.ready.then(() => show(W, H, SCALE, (c) => {
     wallpaper(c, W, H, [C.n5, C.n4, C.n3]);
     const inside = frame(c, W, H, 3, C.ink, null);
     for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.n6); px(c, x, H - 2, C.n1); }
 
-    // A shelf on the right with two heads.
-    const shelf = { x: W - 40, y: H - 4, w: 34 };
+    // A shelf on the right with two heads. They hop and blink in turn.
+    const shelf = { x: W - 40, y: H - 4, w: 34 }, wait = title.length % 5;
     for (let x = shelf.x; x < shelf.x + shelf.w; x++) { px(c, x, shelf.y, C.woodLight); px(c, x, shelf.y + 1, C.woodDark); }
-    mobs.forEach((mob, i) => draw(c, S.head(mob), shelf.x + 1 + i * 17, shelf.y - 13));
+    mobs.forEach((mob, i) => {
+      const from = 2 + wait + 9 * i;
+      draw(c, S.head(mob, 3, 2, blink(from, (from + 14) % 22 + 1)), shelf.x + 1 + i * 17, shelf.y - 13 - hop(from + 3, 6, 1));
+    });
 
-    // The icon on the left.
+    // The icon on the left. Every one of them moves a little.
+    const bob = Math.round(0.8 * sway());
     const icons = {
-      cup: S.trophyCup, star: S.star, sword: S.sword, puzzle: S.puzzle, question: S.question, hammer: S.hammer, bubble: S.bubble, shield: S.shield,
-      gear: () => S.gear(15), head: () => S.head('creeper'),
+      cup: () => glint(S.trophyCup()), sword: () => glint(S.sword()), shield: () => glint(S.shield()),
+      star: S.star, puzzle: S.puzzle, question: S.question, hammer: S.hammer,
+      bubble: () => S.bubble([3, 0, 1, 2][Math.floor(loop() * 4)]),
+      gear: () => S.gear(15, loop() * Math.PI / 4),
+      head: () => S.head('creeper', 3, 2, blink(5, 15)),
       arrow: () => {
         const a = S.arrow(), t = S.tray();
         const data = Array.from({ length: a.h + t.h - 2 }, () => Array(t.w).fill(null));
-        const put = (spr, ox, oy) => spr.data.forEach((row, j) => row.forEach((col, i) => { if (col) data[oy + j][ox + i] = col; }));
+        const put = (spr, ox, oy) => spr.data.forEach((row, j) => row.forEach((col, i) => { if (col && data[oy + j]) data[oy + j][ox + i] = col; }));
         put(t, 0, a.h - 2);
-        put(a, 1, 0);
+        put(a, 1, bob);
         return { w: t.w, h: data.length, data };
       },
     };
-    const spr = icons[param('icon', 'star')]();
+    const name = param('icon', 'star'), spr = icons[name]();
+    const stab = Math.max(0, Math.round(2 * sway(2))); // the sword lunges
+    const [right, down] = { sword: [stab, -stab], puzzle: [Math.max(0, bob), 0], question: [0, bob], hammer: [0, sway(2) > 0.6 ? 1 : 0], head: [0, -hop(7, 6, 1)] }[name] || [0, 0];
     glow(c, 12, 10, 11, [C.n5, C.n6], (x, y) => inside(x, y) && y > 1 && y < H - 2);
-    draw(c, spr, 3 + Math.floor((18 - spr.w) / 2), 1 + Math.floor((18 - spr.h) / 2));
+    draw(c, spr, 3 + Math.floor((18 - spr.w) / 2) + right, 1 + Math.floor((18 - spr.h) / 2) + down);
+    if (name === 'star') {
+      // It twinkles in two corners.
+      const shine = sway();
+      [[7, 5], [17, 14]].forEach(([x, y]) => {
+        if (shine > 0.75) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => px(c, x + i, y + j, C.goldLight));
+        if (shine > 0.3) px(c, x, y, '#ffffff');
+      });
+    }
 
     frame(c, W, H, 3, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
-  });
+  }, 24));
 </script>
 </body>
 </html>

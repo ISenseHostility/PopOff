@@ -27,20 +27,29 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, draw, S, wallpaper, frame, scaled, ready } = PX;
+  const { C, px, draw, S, rollingHead, wallpaper, frame, part, hop, blink, sway, show } = PX;
   const W = 200, H = 26, SCALE = 8, FLOOR = 21;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
-  wallpaper(c, W, H, [C.n1, C.n2, C.n3, C.n4]);
-  const inside = frame(c, W, H, 3, C.ink, null);
-  for (let x = 1; x < W - 1; x++) for (let y = FLOOR; y < H - 1; y++) {
-    if (inside(x, y)) px(c, x, y, y === FLOOR ? C.wood : (x + (y > 23 ? 11 : 0)) % 24 === 0 || y === 23 ? C.woodDeep : C.woodDark);
-  }
-  ['cow', 'sheep', 'zombie'].forEach((mob, i) => draw(c, S.head(mob), 5 + i * 16, FLOOR - 13));
-  ['spider', 'axolotl', 'bee'].forEach((mob, i) => draw(c, S.head(mob), 148 + i * 16, FLOOR - 13));
-  frame(c, W, H, 3, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+  const ease = (t) => t * t * (3 - 2 * t);
+  /** How far a head has rolled that goes at frame `from` and comes back at frame `to`. */
+  const rolled = (from, to) => ease(part(from, 7)) - ease(part(to, 7));
+
+  show(W, H, SCALE, (c) => {
+    wallpaper(c, W, H, [C.n1, C.n2, C.n3, C.n4]);
+    const inside = frame(c, W, H, 3, C.ink, null);
+    for (let x = 1; x < W - 1; x++) for (let y = FLOOR; y < H - 1; y++) {
+      if (inside(x, y)) px(c, x, y, y === FLOOR ? C.wood : (x + (y > 23 ? 11 : 0)) % 24 === 0 || y === 23 ? C.woodDeep : C.woodDark);
+    }
+    // Heads will roll: the ones next to the text do, the others hop and blink. The bee can't sit still.
+    const head = (mob, x, up, shut) => draw(c, S.head(mob, 3, 2, shut), x, FLOOR - 13 - up);
+    const roll = (mob, x, turned, shut) => (turned ? rollingHead(c, mob, x, FLOOR - 13, turned, shut) : head(mob, x, 0, shut));
+    head('cow', 5, hop(36, 7), blink(8, 30));
+    head('sheep', 21, hop(12, 7), blink(22, 41));
+    roll('zombie', 37, rolled(3, 27), blink(14, 19, 40));
+    roll('spider', 148, -rolled(17, 39), blink(8, 28, 33));
+    head('axolotl', 164, hop(23, 7), blink(5, 36));
+    head('bee', 180, Math.round(1.5 - 1.5 * Math.cos(Math.asin(sway(0.5)) * 2)), blink(13, 34));
+    frame(c, W, H, 3, C.ink, null);
+  }, 48);
 </script>
 </body>
 </html>
