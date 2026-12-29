@@ -566,18 +566,23 @@
     }
   }
 
+  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
+  const ICON_FRAMES = 24;
+
   /** The 32×32 mod icon: a creeper's head popping off. */
-  function icon() {
+  function icon(f = 0) {
+    // The head bobs on its spring, and the burst behind it swells and turns by one of its points.
+    const spring = Math.sin(2 * Math.PI * f / 12), up = Math.round(2.3 * spring), turn = 2 * Math.PI / 12 * f / ICON_FRAMES;
     const W = 32, H = 32;
     const sub = canvas(W, H);
     const c = sub.getContext('2d');
     wallpaper(c, W, H, [C.n5, C.n4, C.n3, C.n2, C.n1]);
     const inside = frame(c, W, H, 3, C.ink, null);
     const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
-    burst(c, 16, 12.5, 10.5, 16, 12, [C.goldLight, C.goldLight, C.gold, C.gold, '#ff9a2e', C.pop], 0.13, inner);
+    burst(c, 16, 12.5, 10.5 + spring, 16 + spring, 12, [C.goldLight, C.goldLight, C.gold, C.gold, '#ff9a2e', C.pop], 0.13 + turn, inner);
     draw(c, S.neck(), 10, 25);
-    draw(c, S.spring(6), 12, 20);
-    draw(c, headSprite('creeper', 4, 3), 8, 5);
+    draw(c, S.spring(6 + up), 12, 20 - up);
+    draw(c, headSprite('creeper', 4, 3), 8, 5 - up);
     frame(c, W, H, 3, C.ink, null);
     return sub;
   }

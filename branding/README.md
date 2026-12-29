@@ -10,6 +10,7 @@ exception are the screenshots, which are taken in Minecraft.
 | File | Used for |
 | --- | --- |
 | [`icon.png`](icon.png) | Project avatar on CurseForge |
+| [`icon.gif`](icon.gif) | The same icon, animated. Its first frame is `icon.png` |
 | [`logo.png`](logo.png) | Icon and wordmark on a transparent background |
 | [`banner.png`](banner.png), [`footer.png`](footer.png) | Top and bottom of the README and the CurseForge page |
 | [`headers/`](headers) | Section headers |
