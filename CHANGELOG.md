@@ -2,6 +2,16 @@
 
 Every version of the mod is for all supported Minecraft versions and loaders.
 
+## 1.0.2
+
+More heads from other mods, and commands to change every mob at once.
+
+- 🏹 **Illager Invasion:** 11 new heads on Minecraft 1.20.1, 1.21.1, 26.1.2 and 26.2, for the alchemist, archivist, basher, firecaller, inquisitor, invoker, marauder, necromancer, provoker, sorcerer and surrendered. The invoker is a boss, so it always drops its head.
+- 🦆 **Promenade:** 4 new heads on Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3, for the capybara, duck, lush creeper and sunken (the sunken skeleton on 1.20.1).
+- 💬 `/popoff all` changes the chance of every mob in one go, or switches all of them on or off.
+- ↩️ `/popoff mob <mob> reset` and `/popoff all reset` bring back the settings the mod started out with.
+- 🐛 Fixed: if you had only written `"friendsandfoes:crab" = false` in the config, and didn't have that mod, its chance became 0% the next time the mod saved the file. Now it keeps its normal chance.
+
 ## 1.0.1
 
 Heads for the mobs of other mods, starting with two of them.

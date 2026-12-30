@@ -23,7 +23,7 @@
 
 <ul>
 <li><strong>💀 Every vanilla mob:</strong> all of them, from allay to zombified piglin, bosses included. That's 84 new heads on Minecraft 26.4, next to the ones the game already has.</li>
-<li><strong>🧩 Other mods too:</strong> mobs from <a href="https://modrinth.com/mod/friends-and-foes">Friends &amp; Foes</a> and <a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a> drop their heads as well. You don't need those mods to use Pop Off!.</li>
+<li><strong>🧩 Other mods too:</strong> mobs from <a href="https://modrinth.com/mod/friends-and-foes">Friends &amp; Foes</a>, <a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a>, <a href="https://modrinth.com/mod/illager-invasion">Illager Invasion</a> and <a href="https://modrinth.com/mod/promenade">Promenade</a> drop their heads as well. You don't need those mods to use Pop Off!.</li>
 <li><strong>🎨 Straight from the mob:</strong> every head is cut out of the mob's own model and uses its own texture. It looks exactly like the real thing, with your resource pack too.</li>
 <li><strong>⚙️ Your rules:</strong> set the drop chance per mob from 0% to 100%, or switch a mob off completely.</li>
 <li><strong>🧱 Real blocks:</strong> place heads on the floor in 16 directions, or hang them on a wall, just like vanilla heads.</li>
@@ -63,17 +63,18 @@
 
 <table>
 <thead>
-<tr><th>Chance</th><th>Friends &amp; Foes</th><th>Mutant Monsters</th></tr>
+<tr><th>Chance</th><th>Friends &amp; Foes</th><th>Mutant Monsters</th><th>Illager Invasion</th><th>Promenade</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>25%</strong></td><td>Wildfire</td><td>Mutant creeper, mutant enderman, mutant snow golem, mutant zombie</td></tr>
-<tr><td><strong>10%</strong></td><td>Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem</td><td>Spider pig</td></tr>
-<tr><td><strong>5%</strong></td><td></td><td>Creeper minion, endersoul clone</td></tr>
-<tr><td><strong>0%</strong></td><td></td><td>Mutant skeleton, because it always leaves its skull behind when it falls apart</td></tr>
+<tr><td><strong>100%</strong></td><td></td><td></td><td>Invoker</td><td></td></tr>
+<tr><td><strong>25%</strong></td><td>Wildfire</td><td>Mutant creeper, mutant enderman, mutant snow golem, mutant zombie</td><td></td><td></td></tr>
+<tr><td><strong>10%</strong></td><td>Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem</td><td>Spider pig</td><td>Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer</td><td>Capybara</td></tr>
+<tr><td><strong>5%</strong></td><td></td><td>Creeper minion, endersoul clone</td><td>Basher, marauder, provoker, surrendered</td><td>Duck, lush creeper, sunken</td></tr>
+<tr><td><strong>0%</strong></td><td></td><td>Mutant skeleton, because it always leaves its skull behind when it falls apart</td><td></td><td></td></tr>
 </tbody>
 </table>
 
-<p>Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends &amp; Foes is there up to 1.21.1.</p>
+<p>Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends &amp; Foes is there up to 1.21.1, and the sunken of Promenade is called sunken skeleton on 1.20.1.</p>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/PopOff/HEAD/branding/headers/how-it-works.gif" alt="How it works" width="800" /></p>
 
@@ -156,6 +157,10 @@ warden = { enabled = true, chance = 100.0 }
 <tr><td><code>/popoff mob &lt;mob&gt;</code></td><td>Shows the settings of a mob</td></tr>
 <tr><td><code>/popoff mob &lt;mob&gt; enabled &lt;true|false&gt;</code></td><td>Switches the head of a mob on or off</td></tr>
 <tr><td><code>/popoff mob &lt;mob&gt; chance &lt;0-100&gt;</code></td><td>Changes how often a mob drops its head</td></tr>
+<tr><td><code>/popoff mob &lt;mob&gt; reset</code></td><td>Gives a mob the settings it started out with</td></tr>
+<tr><td><code>/popoff all enabled &lt;true|false&gt;</code></td><td>Switches the heads of all mobs on or off</td></tr>
+<tr><td><code>/popoff all chance &lt;0-100&gt;</code></td><td>Changes how often every mob drops its head</td></tr>
+<tr><td><code>/popoff all reset</code></td><td>Gives every mob the settings it started out with</td></tr>
 <tr><td><code>/popoff reload</code></td><td>Reads the config file again</td></tr>
 </tbody>
 </table>
@@ -166,13 +171,17 @@ warden = { enabled = true, chance = 100.0 }
 
 <table>
 <thead>
-<tr><th>Mod</th><th>Heads</th><th>Minecraft 1.20.1</th><th>Minecraft 1.21.1 and 26.1.2 to 26.4.1</th></tr>
+<tr><th>Mod</th><th>Heads</th><th>1.20.1</th><th>1.21.1</th><th>26.1.2</th><th>26.2</th><th>26.3</th><th>26.4.1</th></tr>
 </thead>
 <tbody>
-<tr><td>Friends &amp; Foes (<a href="https://modrinth.com/mod/friends-and-foes">Fabric</a>, <a href="https://modrinth.com/mod/friends-and-foes-forge">Forge and NeoForge</a>)</td><td>12, or 11 on 26.x</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td></tr>
-<tr><td><a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a></td><td>7, and the mutant skeleton's own skull</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td></tr>
+<tr><td>Friends &amp; Foes (<a href="https://modrinth.com/mod/friends-and-foes">Fabric</a>, <a href="https://modrinth.com/mod/friends-and-foes-forge">Forge and NeoForge</a>)</td><td>12, or 11 on 26.x</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td></tr>
+<tr><td><a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a></td><td>7, and the mutant skeleton's own skull</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td></tr>
+<tr><td><a href="https://modrinth.com/mod/illager-invasion">Illager Invasion</a></td><td>11</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>–</td><td>–</td></tr>
+<tr><td><a href="https://modrinth.com/mod/promenade">Promenade</a></td><td>4</td><td>Fabric</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric</td><td>Fabric, NeoForge</td><td>–</td></tr>
 </tbody>
 </table>
+
+<p>A – means that the mod isn't out for that Minecraft version yet.</p>
 
 <p>You don't need any of them. When you add one, its heads show up in the creative tab and its mobs in the config. Illusions of players in Friends &amp; Foes don't drop heads, because there are no player heads in this mod. If you take a mod away, its heads disappear from your world, but your settings stay in the config.</p>
 
