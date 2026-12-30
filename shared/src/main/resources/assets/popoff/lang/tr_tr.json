@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "%s Kafası",
-  "block.popoff.skull": "%s Kafatası"
+  "block.popoff.skull": "%s Kafatası",
+  "commands.popoff.all": "Ayarları değişen yaratıklar: %s"
 }

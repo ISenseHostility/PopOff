@@ -1,6 +1,7 @@
 package tech.jarno.popoff;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -13,7 +14,7 @@ import tech.jarno.popoff.config.MobSettings;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.UnaryOperator;
+import java.util.function.BinaryOperator;
 
 /** {@code /popoff}: reloads the config, and shows or changes the settings of a mob without opening the file. */
 public final class PopOffCommand {
@@ -26,11 +27,33 @@ public final class PopOffCommand {
                 .requires(Compat.gameMasters())
                 .then(Commands.literal("reload").executes(PopOffCommand::reload))
                 .then(Commands.literal("mob").then(Commands.argument("mob", Compat.idArgument()).suggests(Compat.suggestions(PopOffCommand::suggestMobs))
-                        .executes(context -> change(context, settings -> settings))
-                        .then(Commands.literal("enabled").then(Commands.argument("enabled", Compat.booleanArgument())
-                                .executes(context -> change(context, settings -> settings.withEnabled(context.getArgument("enabled", Boolean.class))))))
-                        .then(Commands.literal("chance").then(Commands.argument("percent", Compat.numberArgument(0, 100))
-                                .executes(context -> change(context, settings -> settings.withChance(context.getArgument("percent", Double.class)))))))));
+                        .executes(context -> change(context, (settings, defaults) -> settings))
+                        .then(enabled(PopOffCommand::change))
+                        .then(chance(PopOffCommand::change))
+                        .then(reset(PopOffCommand::change))))
+                .then(Commands.literal("all")
+                        .then(enabled(PopOffCommand::changeAll))
+                        .then(chance(PopOffCommand::changeAll))
+                        .then(reset(PopOffCommand::changeAll))));
+    }
+
+    /** Something that changes settings. The change gets the settings of a mob, and those it starts out with. */
+    private interface Target {
+        int change(CommandContext<CommandSourceStack> context, BinaryOperator<MobSettings> change);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> enabled(Target target) {
+        return Commands.literal("enabled").then(Commands.argument("enabled", Compat.booleanArgument())
+                .executes(context -> target.change(context, (settings, defaults) -> settings.withEnabled(context.getArgument("enabled", Boolean.class)))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> chance(Target target) {
+        return Commands.literal("chance").then(Commands.argument("percent", Compat.numberArgument(0, 100))
+                .executes(context -> target.change(context, (settings, defaults) -> settings.withChance(context.getArgument("percent", Double.class)))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> reset(Target target) {
+        return Commands.literal("reset").executes(context -> target.change(context, (settings, defaults) -> defaults));
     }
 
     private static int reload(CommandContext<CommandSourceStack> context) {
@@ -42,28 +65,51 @@ public final class PopOffCommand {
         return problems.isEmpty() ? 1 : 0;
     }
 
-    private static int change(CommandContext<CommandSourceStack> context, UnaryOperator<MobSettings> change) {
+    private static int change(CommandContext<CommandSourceStack> context, BinaryOperator<MobSettings> change) {
         String mob = Compat.idArgument(context, "mob");
         MobSettings before = PopOff.config().mob(mob);
         if (before == null || !PopOff.heads().containsKey(mob)) {
             context.getSource().sendFailure(text("commands.popoff.unknown", "%s has no head that Pop Off! knows about", mob));
             return 0;
         }
-        MobSettings after = change.apply(before);
+        MobSettings after = change.apply(before, PopOff.config().defaults(mob));
         if (!after.equals(before)) {
             PopOff.config().setMob(mob, after);
-            try {
-                PopOff.config().save();
-            } catch (IOException e) {
-                PopOff.LOGGER.error("Can't save the config file", e);
-                context.getSource().sendFailure(Component.literal(e.toString()));
-            }
+            save(context);
         }
         context.getSource().sendSuccess(() -> after.enabled()
                 ? text("commands.popoff.mob.enabled", "%s drops its head %s%% of the time", Compat.entityName(mob), String.valueOf(after.chance()))
                 : text("commands.popoff.mob.disabled", "%s never drops its head (disabled, chance %s%%)", Compat.entityName(mob), String.valueOf(after.chance())),
                 !after.equals(before));
         return 1;
+    }
+
+    /** Changes every mob that is in the game, and returns how many of them have other settings now. */
+    private static int changeAll(CommandContext<CommandSourceStack> context, BinaryOperator<MobSettings> change) {
+        int changed = 0;
+        for (String mob : PopOff.heads().keySet()) {
+            MobSettings before = PopOff.config().mob(mob);
+            MobSettings after = change.apply(before, PopOff.config().defaults(mob));
+            if (!after.equals(before)) {
+                PopOff.config().setMob(mob, after);
+                changed++;
+            }
+        }
+        if (changed > 0) {
+            save(context);
+        }
+        String count = String.valueOf(changed);
+        context.getSource().sendSuccess(() -> text("commands.popoff.all", "Mobs with new settings: %s", count), changed > 0);
+        return changed;
+    }
+
+    private static void save(CommandContext<CommandSourceStack> context) {
+        try {
+            PopOff.config().save();
+        } catch (IOException e) {
+            PopOff.LOGGER.error("Can't save the config file", e);
+            context.getSource().sendFailure(Component.literal(e.toString()));
+        }
     }
 
     /** Suggests every mob with a head, also when only the part after {@code minecraft:} is typed. */

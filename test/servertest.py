@@ -57,14 +57,18 @@ def java(version):
     sys.exit(f'Java {version} not found: install it, or set JAVA_{version}_HOME')
 
 
+DOWNLOADING = threading.Lock()
+
+
 def download(url, target):
-    if not target.exists():
-        target.parent.mkdir(parents=True, exist_ok=True)
-        part = target.with_name(target.name + '.part')
-        request = urllib.request.Request(url, headers={'User-Agent': 'servertest/1.0'})
-        with urllib.request.urlopen(request, timeout=120) as response, open(part, 'wb') as file:
-            shutil.copyfileobj(response, file)
-        part.rename(target)
+    with DOWNLOADING:  # Two servers can need the same file
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            part = target.with_name(target.name + '.part')
+            request = urllib.request.Request(url, headers={'User-Agent': 'servertest/1.0'})
+            with urllib.request.urlopen(request, timeout=120) as response, open(part, 'wb') as file:
+                shutil.copyfileobj(response, file)
+            part.rename(target)
     return target
 
 
@@ -341,6 +345,13 @@ class Checks:
         answers = run('popoff mob cow', 'popoff mob cow chance 42.5', 'popoff mob pig enabled false')
         saved = self.config_file.read_text()
         check(len(answers) == 3 and 'cow = { enabled = true, chance = 42.5 }' in saved and re.search(r'^pig = \{ enabled = false', saved, re.M), 'commands change the config', answers)
+        answers = run('popoff mob cow reset', 'popoff mob pig reset')
+        check(self.config_file.read_text() == self.default, 'a command puts a mob back to how it started', answers)
+        answers = run('popoff all chance 12.5', 'popoff all enabled false')
+        settings = re.findall(r'^"?([\w:]+)"? = \{ (.*) \}', self.config_file.read_text(), re.M)
+        check(len(settings) == len(self.heads) and all(value == 'enabled = false, chance = 12.5' for _, value in settings), 'a command changes every mob', answers)
+        answers = run('popoff all reset')
+        check(self.config_file.read_text() == self.default, 'a command puts every mob back to how it started', answers)
         answers = self.configure(requirePlayerKill='maybe', lootingBonus='many')
         check(sum("'maybe'" in line or "'many'" in line for line in answers) >= 2, 'mistakes in the config are reported', answers)
 

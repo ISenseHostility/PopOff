@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "%s的頭",
-  "block.popoff.skull": "%s頭顱"
+  "block.popoff.skull": "%s頭顱",
+  "commands.popoff.all": "已變更設定的生物數量：%s"
 }

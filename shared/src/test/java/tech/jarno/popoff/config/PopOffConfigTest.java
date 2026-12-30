@@ -12,6 +12,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PopOffConfigTest {
@@ -31,7 +32,7 @@ class PopOffConfigTest {
         return new PopOffConfig(file, Map.of(
                 "minecraft:cow", new MobSettings(true, 5),
                 "minecraft:warden", new MobSettings(true, 100),
-                "minecraft:wither_skeleton", new MobSettings(true, 0)));
+                "minecraft:wither_skeleton", new MobSettings(true, 0)), mob -> true);
     }
 
     /** Loads a config with these lines, and expects no problems. */
@@ -132,12 +133,11 @@ class PopOffConfigTest {
 
     @Test
     void keepsTheSettingsOfAModThatIsNotInstalled() throws IOException {
-        Map<String, MobSettings> vanilla = Map.of("minecraft:cow", new MobSettings(true, 5));
-        Map<String, MobSettings> withMod = Map.of("minecraft:cow", new MobSettings(true, 5), "amod:crab", new MobSettings(true, 10));
-        PopOffConfig config = new PopOffConfig(file, vanilla);
+        Map<String, MobSettings> known = Map.of("minecraft:cow", new MobSettings(true, 5), "amod:crab", new MobSettings(true, 10));
+        PopOffConfig config = new PopOffConfig(file, known, mob -> !mob.startsWith("amod:"));
         assertEquals(List.of(), load(config, "[mobs]", "cow = 30"));
 
-        config = new PopOffConfig(file, withMod);
+        config = new PopOffConfig(file, known, mob -> true);
         assertEquals(List.of(), config.load());
         assertEquals(new MobSettings(true, 30), config.mob("minecraft:cow"), "adding a mod changes nothing else");
         List<String> lines = Files.readAllLines(file);
@@ -146,11 +146,31 @@ class PopOffConfigTest {
         config.setMob("amod:crab", new MobSettings(false, 42));
         config.save();
 
-        config = new PopOffConfig(file, vanilla);
+        config = new PopOffConfig(file, known, mob -> !mob.startsWith("amod:"));
         assertEquals(List.of(), config.load());
         config.save();
-        config = new PopOffConfig(file, withMod);
+        config = new PopOffConfig(file, known, mob -> true);
         assertEquals(List.of(), config.load());
         assertEquals(new MobSettings(false, 42), config.mob("amod:crab"));
+    }
+
+    @Test
+    void shortSettingsOfAModThatIsNotInstalledKeepTheChance() throws IOException {
+        Map<String, MobSettings> known = Map.of("minecraft:cow", new MobSettings(true, 5), "amod:crab", new MobSettings(true, 10), "amod:eel", new MobSettings(true, 25));
+        PopOffConfig config = new PopOffConfig(file, known, mob -> !mob.startsWith("amod:"));
+        assertEquals(List.of(), load(config, "[mobs]", "\"amod:crab\" = false", "\"amod:eel\" = { enabled = true }"));
+        config.save();
+
+        config = new PopOffConfig(file, known, mob -> true);
+        assertEquals(List.of(), config.load());
+        assertEquals(new MobSettings(false, 10), config.mob("amod:crab"));
+        assertEquals(new MobSettings(true, 25), config.mob("amod:eel"));
+    }
+
+    @Test
+    void remembersWhatMobsStartOutWith() throws IOException {
+        PopOffConfig config = config("[mobs]", "cow = 30");
+        assertEquals(new MobSettings(true, 5), config.defaults("minecraft:cow"));
+        assertNull(config.defaults("minecraft:item"));
     }
 }

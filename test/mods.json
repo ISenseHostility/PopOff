@@ -20,6 +20,19 @@
       "26.2": {"fabric": ["mFqyzWcy", "TXPuVSH3", "rSd3GiG8"], "neoforge": ["aONBGhgK", "XkWV0WSp"]},
       "26.3": {"fabric": ["rSpVjOg8", "DD11hxwX", "JpKvrr9J"], "neoforge": ["DS4DC2Ti", "CgGKiu2a"]},
       "26.4.x": {"fabric": ["Q8YEp3WI", "l7g01Nk8", "m3XFVcWH"], "neoforge": ["EHTnjQVn", "AdU3yiZD"]}
+    },
+    "illagerinvasion": {
+      "1.20.1": {"fabric": ["tdl5EQxi", "QSW0oJPl", "HvR3IdRE"], "forge": ["h3xEIiW8", "hOfDHA4g"], "neoforge": ["h3xEIiW8", "hOfDHA4g"]},
+      "1.21.1": {"fabric": ["rfLsSsrL", "IV6k1yRp", "N5qzq0XV"], "neoforge": ["9bEpNrvK", "kmN5PWk9"]},
+      "26.1.x": {"fabric": ["gnAygGyJ", "cPeqCZKe", "jUe0ucoE"], "neoforge": ["Rl9dfKjx", "ntQknrEC"]},
+      "26.2": {"fabric": ["1EML9Osa", "TXPuVSH3", "rSd3GiG8"], "neoforge": ["R3vcYb75", "XkWV0WSp"]}
+    },
+    "promenade": {
+      "1.20.1": {"fabric": ["A5YD9uS3", "J6b05anw", "skiAGc3N"]},
+      "1.21.1": {"fabric": ["y3EFEpye"], "neoforge": ["giEoCx7h"]},
+      "26.1.x": {"fabric": ["CBqydKTr"], "neoforge": ["lEVp8xmG"]},
+      "26.2": {"fabric": ["ldF03LkA"]},
+      "26.3": {"fabric": ["mxbWA9DX"], "neoforge": ["qzO4oVaD"]}
     }
   }
 }

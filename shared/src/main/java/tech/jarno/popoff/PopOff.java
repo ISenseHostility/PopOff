@@ -29,10 +29,11 @@ public final class PopOff {
     /** Called first by every loader. */
     public static void init(Platform platform) {
         PopOff.platform = platform;
-        heads = HeadDefinition.load().stream().filter(head -> head.isVanillaMob() || platform.isModLoaded(head.namespace()))
+        List<HeadDefinition> all = HeadDefinition.load();
+        heads = all.stream().filter(head -> head.isVanillaMob() || platform.isModLoaded(head.namespace()))
                 .collect(Collectors.toUnmodifiableMap(HeadDefinition::entityId, Function.identity()));
-        config = new PopOffConfig(platform.configFolder().resolve(MOD_ID + ".toml"), heads.values().stream()
-                .collect(Collectors.toMap(HeadDefinition::entityId, head -> new MobSettings(true, head.chance()))));
+        config = new PopOffConfig(platform.configFolder().resolve(MOD_ID + ".toml"), all.stream()
+                .collect(Collectors.toMap(HeadDefinition::entityId, head -> new MobSettings(true, head.chance()))), heads::containsKey);
         loadConfig();
     }
 

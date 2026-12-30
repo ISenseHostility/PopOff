@@ -5,5 +5,6 @@
   "commands.popoff.reload": "Reloaded config/popoff.toml",
   "commands.popoff.unknown": "%s has no head that Pop Off! knows about",
   "commands.popoff.mob.enabled": "%s drops its head %s%% of the time",
-  "commands.popoff.mob.disabled": "%s never drops its head (disabled, chance %s%%)"
+  "commands.popoff.mob.disabled": "%s never drops its head (disabled, chance %s%%)",
+  "commands.popoff.all": "Mobs with new settings: %s"
 }

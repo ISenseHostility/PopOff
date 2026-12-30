@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "Głowa (%s)",
-  "block.popoff.skull": "Czaszka (%s)"
+  "block.popoff.skull": "Czaszka (%s)",
+  "commands.popoff.all": "Moby z nowymi ustawieniami: %s"
 }

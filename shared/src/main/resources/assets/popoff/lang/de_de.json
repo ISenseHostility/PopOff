@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "%s-Kopf",
-  "block.popoff.skull": "%s-Schädel"
+  "block.popoff.skull": "%s-Schädel",
+  "commands.popoff.all": "Mobs mit neuen Einstellungen: %s"
 }

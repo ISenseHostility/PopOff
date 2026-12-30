@@ -25,7 +25,8 @@ You need one folder, outside of this repository, with three things for every Min
 - `mods/<version>/`: the Fabric jars of all supported mods, and of the libraries they need (not Fabric API).
   [`../test/mods.json`](../test/mods.json) has the Modrinth IDs of the ones we test with.
 - `dumps/<version>.json`: the models. An init script for Gradle makes this, with the Fabric build of that version. It
-  starts a client that closes itself, so it needs a screen, or Xvfb:
+  starts a client that closes itself, so it needs a screen, or Xvfb (from Minecraft 26.3 on with
+  `SDL_VIDEO_FORCE_EGL=1`):
 
   ```bash
   cd 1.21.1 && xvfb-run ./gradlew -I ../tools/dump/dump.gradle :fabric:runDump -Pmods=<folder>/mods/1.21.1 -Pdump=<folder>/dumps/1.21.1.json

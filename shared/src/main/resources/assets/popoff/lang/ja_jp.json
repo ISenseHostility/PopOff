@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "%sの頭",
-  "block.popoff.skull": "%sの頭蓋骨"
+  "block.popoff.skull": "%sの頭蓋骨",
+  "commands.popoff.all": "設定を変更したモブの数: %s"
 }

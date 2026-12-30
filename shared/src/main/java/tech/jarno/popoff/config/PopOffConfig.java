@@ -10,6 +10,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * The config file, {@code config/popoff.toml}. Only the server (or the host of a singleplayer world) uses it, so nothing
@@ -24,7 +26,9 @@ public final class PopOffConfig {
     private static final String MOBS = "mobs";
 
     private final Path file;
-    /** Every mob that has a head, by entity ID, with the settings it starts out with. */
+    /** The settings every mob starts out with, by entity ID, including the mobs of supported mods that aren't installed. */
+    private final Map<String, MobSettings> known;
+    /** The part of those that is in the game now. */
     private final Map<String, MobSettings> defaults;
 
     private boolean enabled = true;
@@ -34,9 +38,14 @@ public final class PopOffConfig {
     /** Everything in the file, including mobs this Minecraft version doesn't have, so sharing a file loses nothing. */
     private Map<String, MobSettings> mobs;
 
-    public PopOffConfig(Path file, Map<String, MobSettings> defaults) {
+    /**
+     * @param known     the settings every mob with a head starts out with, by entity ID
+     * @param installed which of those mobs are in the game
+     */
+    public PopOffConfig(Path file, Map<String, MobSettings> known, Predicate<String> installed) {
         this.file = file;
-        this.defaults = Map.copyOf(defaults);
+        this.known = Map.copyOf(known);
+        this.defaults = known.entrySet().stream().filter(mob -> installed.test(mob.getKey())).collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
         this.mobs = sortedDefaults();
     }
 
@@ -64,7 +73,7 @@ public final class PopOffConfig {
 
         toml.section(MOBS).forEach((key, value) -> {
             String mob = entityId(key);
-            MobSettings settings = defaults.getOrDefault(mob, new MobSettings(true, 0));
+            MobSettings settings = known.getOrDefault(mob, new MobSettings(true, 0));
             if (value instanceof Boolean on) {
                 // Short form: cow = false
                 settings = settings.withEnabled(on);
@@ -145,6 +154,11 @@ public final class PopOffConfig {
     /** The settings of a mob, or null when it has no head. */
     public synchronized MobSettings mob(String mob) {
         return mobs.get(mob);
+    }
+
+    /** The settings a mob starts out with, or null when it has no head. */
+    public MobSettings defaults(String mob) {
+        return known.get(mob);
     }
 
     /** Changes the settings of a mob. Call {@link #save()} to keep them. */

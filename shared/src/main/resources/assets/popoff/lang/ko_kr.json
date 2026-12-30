@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "%s 머리",
-  "block.popoff.skull": "%s 해골"
+  "block.popoff.skull": "%s 해골",
+  "commands.popoff.all": "설정이 변경된 몹 수: %s"
 }

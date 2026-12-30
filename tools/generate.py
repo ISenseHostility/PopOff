@@ -111,6 +111,9 @@ def main(models, jar, mods, output):
                 return path if space == "minecraft" else f"{space}:{path}"
         raise SystemExit(f"no texture {options}")
 
+    def has_texture(options):
+        return any("assets/{}/textures/entity/{}.png".format(*split(option)) in files for option in options.split("|"))
+
     def image(path):
         space, name = split(path)
         file = f"assets/{space}/{name}"
@@ -128,6 +131,10 @@ def main(models, jar, mods, output):
             continue
         layers, solid, full = [], [], []
         for l in h["layers"]:
+            if l["texture"].endswith("?"):
+                l = l | {"texture": l["texture"].rstrip("?")}
+                if not has_texture(l["texture"]):
+                    continue
             if l["model"] == "cross":
                 x, y, z = map(float, "".join(l["parts"]).split(","))
                 layers.append({"texture": texture(l["texture"], ""), "cross": [x, y, z]})

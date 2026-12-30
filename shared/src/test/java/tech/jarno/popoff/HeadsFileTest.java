@@ -60,13 +60,22 @@ class HeadsFileTest {
 
     @Test
     void headsOfOtherModsAreOptionalInTags() throws IOException {
+        Set<String> others = new HashSet<>();
+        for (JsonElement element : read("/popoff/heads.json").getAsJsonArray()) {
+            JsonObject head = element.getAsJsonObject();
+            if (head.has("id") && head.get("mob").getAsString().indexOf(':') >= 0) {
+                others.add("popoff:" + head.get("id").getAsString());
+            }
+        }
         String folder = HeadsFileTest.class.getResource("/data/minecraft/tags/item/skulls.json") != null ? "item" : "items";
         for (JsonElement value : read("/data/minecraft/tags/" + folder + "/skulls.json").getAsJsonObject().getAsJsonArray("values")) {
             if (value.isJsonObject()) {
                 assertFalse(value.getAsJsonObject().get("required").getAsBoolean());
+                assertTrue(others.remove(value.getAsJsonObject().get("id").getAsString()), value.toString());
             } else {
-                assertFalse(value.getAsString().startsWith("popoff:friendsandfoes_"), value.getAsString());
+                assertFalse(others.contains(value.getAsString()), value.getAsString());
             }
         }
+        assertEquals(Set.of(), others, "every head is in the tag");
     }
 }

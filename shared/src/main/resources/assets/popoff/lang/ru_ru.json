@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "Голова (%s)",
-  "block.popoff.skull": "Череп (%s)"
+  "block.popoff.skull": "Череп (%s)",
+  "commands.popoff.all": "Мобы с новыми настройками: %s"
 }

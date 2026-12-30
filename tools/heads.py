@@ -4,6 +4,7 @@ generate.py turns it into one resolved heads.json per Minecraft version. Names t
 versions are written as "new|old", and the first one that exists in a version is used there.
 
     parts     model parts that make up the head; "?" marks one that not every version has
+    texture   the same for a texture: without it, that layer is left out
     hide      parts inside those that are left out
     overhang  parts that are drawn, but don't count for the size of the block
     tilt      degrees to tip the head forward, for models that have their face on top
@@ -43,7 +44,7 @@ def named(options):
 def head(mob, texture=None, parts="head", *more, model=None, chance=5, sound="ambient", hide="", type="cutout",
          tint=None, glow=False, overhang="", size=None, turn=0, tilt=0, vanilla=None, skull=False, particle=None):
     layers = [] if vanilla else [layer(model or f"{mob}#main", texture, parts, hide, type, tint, glow), *more]
-    name = mob.removesuffix("_skeleton") + ("_skull" if skull else "_head")
+    name = mob.removesuffix("_skeleton") + "_skull" if skull else mob + "_head"
     HEADS.append(dict(mob=named(mob), id=None if vanilla else f"{MOD}_{name}" if MOD else name,
                       vanilla=vanilla and named(vanilla), chance=chance,
                       sound=named(sound if "." in sound else f"{mob}.{sound}"), layers=layers,
@@ -197,3 +198,36 @@ head("mutant_skeleton", vanilla="mutant_skeleton_skull", chance=0)
 head("mutant_snow_golem", "mutant_snow_golem/mutant_snow_golem", "head", chance=25, sound="hurt")
 head("mutant_zombie", "mutant_zombie", chance=25, size=10)
 head("spider_pig", "spider_pig|spider_pig/spider_pig", chance=10, size=11)
+
+mod("illagerinvasion")
+# Up to 1.21.1 most of these use a model of vanilla, or share one with each other. The hats that the mod itself hides are left out.
+head("alchemist", "alchemist", model="alchemist#main|brim_hat_illager#main", chance=10, sound="minecraft:illusioner.ambient",
+     overhang="brim?")
+# "book" is the archivist, and "main" the book it reads: the mod mixed up the names
+head("archivist", "archivist", model="archivist#book|minecraft:evoker#main", chance=10)
+head("basher", "basher", model="basher#main|minecraft:vindicator#main", hide="hat?", sound="idle")
+head("firecaller", "firecaller", model="firecaller#main|staff_illager#main", chance=10, sound="idle")
+head("inquisitor", "inquisitor", model="inquisitor#main|armored_illager#main", hide="hat?", chance=10,
+     sound="illager_brute.ambient")
+head("invoker", "invoker", "head", eyes("invoker#main|caped_illager#main", "invoker_gold", type="emissive"),
+     model="invoker#main|caped_illager#main", chance=100)
+head("marauder", "marauder|savager", model="marauder#main|minecraft:vindicator#main", hide="hat?",
+     sound="minecraft:pillager.ambient")
+head("necromancer", "necromancer", model="necromancer#main|minecraft:evoker#main", hide="hat?", chance=10,
+     sound="minecraft:illusioner.ambient")
+head("provoker", "provoker", model="provoker#main|minecraft:illusioner#main", sound="idle")
+head("sorcerer", "sorcerer", model="sorcerer#main|hat_illager#main", chance=10, sound="idle",
+     overhang="lower_hat? middle_hat? upper_hat?")
+head("surrendered", "surrendered", HUMAN, model="surrendered#main|minecraft:skeleton#main")
+
+mod("promenade")
+# On 1.20.1 its eyes have a texture of their own
+head("capybara", "capybara/brown/normal|capybara/brown", "head", layer("capybara#main", "capybara/brown/eyes/regular/open?"),
+     chance=10, overhang="right_ear left_ear")
+head("duck", "duck/pekin", "head beak?")
+head("lush_creeper", "lush_creeper/base", "head", layer("lush_creeper#outer", "lush_creeper/overlay", "head"),
+     sound="minecraft:creeper.primed")
+# The hat is the coral on their head
+head("sunken", "sunken/fire", HUMAN, overhang="hat")
+# Its name in 1.20.1
+head("sunken_skeleton", "sunken_skeleton/fire", HUMAN, overhang="hat")

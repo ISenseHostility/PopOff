@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "Testa (%s)",
-  "block.popoff.skull": "Teschio (%s)"
+  "block.popoff.skull": "Teschio (%s)",
+  "commands.popoff.all": "Creature con nuove impostazioni: %s"
 }

@@ -1,4 +1,5 @@
 {
   "block.popoff.head": "Tête (%s)",
-  "block.popoff.skull": "Crâne (%s)"
+  "block.popoff.skull": "Crâne (%s)",
+  "commands.popoff.all": "Créatures avec de nouveaux réglages : %s"
 }
