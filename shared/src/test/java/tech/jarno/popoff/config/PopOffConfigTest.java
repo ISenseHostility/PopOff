@@ -10,9 +10,11 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PopOffConfigTest {
@@ -129,6 +131,40 @@ class PopOffConfigTest {
         PopOffConfig again = config();
         again.load();
         assertEquals(new MobSettings(false, 42.5), again.mob("minecraft:cow"));
+    }
+
+    @Test
+    void noticesThatTheFileChanged() throws IOException {
+        PopOffConfig config = config("[mobs]", "cow = 30");
+        config.setMob("minecraft:warden", new MobSettings(true, 50));
+        assertEquals(List.of(), config.refresh());
+        assertEquals(50, config.mob("minecraft:warden").chance(), EXACT, "nothing changed in the file");
+        config.save();
+
+        Files.write(file, Files.readAllLines(file).stream().map(line -> line.startsWith("cow") ? "cow = 75" : line).toList());
+        assertEquals(List.of(), config.refresh());
+        assertEquals(75, config.mob("minecraft:cow").chance(), EXACT);
+        assertEquals(50, config.mob("minecraft:warden").chance(), EXACT);
+        Files.delete(file);
+        assertEquals(List.of(), config.refresh());
+        assertEquals(75, config.mob("minecraft:cow").chance(), EXACT, "saving makes a new file");
+    }
+
+    @Test
+    void keepsAFileWithMistakesWhenItSaves() throws IOException {
+        String[] lines = {"[mobs]", "cow = 30", "warden = { chance = \"often\" }"};
+        PopOffConfig config = config();
+        assertEquals(1, load(config, lines).size());
+        Path backup = config.save();
+        assertEquals(List.of(lines), Files.readAllLines(backup));
+        assertEquals(List.of(), config.load());
+        assertEquals(30, config.mob("minecraft:cow").chance(), EXACT);
+        assertNull(config.save(), "there is nothing wrong anymore");
+
+        byte[] unreadable = {'#', (byte) 0xE9, '\n'};
+        Files.write(file, unreadable);
+        assertThrows(IOException.class, config::refresh);
+        assertArrayEquals(unreadable, Files.readAllBytes(config.save()));
     }
 
     @Test

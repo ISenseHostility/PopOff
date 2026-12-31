@@ -25,10 +25,11 @@ import java.util.List;
  * @param offset   moves the head to the middle of the block, in pixels
  * @param turn     degrees to turn the model, for models that face backwards
  * @param tilt     degrees to tip the head forward, for models that have their face on top
+ * @param late     whether the mob explodes when it dies, so its head has to drop a moment later to survive that
  * @param layers   what to draw, from back to front
  */
 public record HeadDefinition(String mob, double chance, String sound, String vanilla, String id, float[] size, float scale,
-                             float[] offset, float turn, float tilt, List<Layer> layers) {
+                             float[] offset, float turn, float tilt, boolean late, List<Layer> layers) {
 
     /**
      * Parts of one entity model, drawn with one entity texture.
@@ -37,7 +38,7 @@ public record HeadDefinition(String mob, double chance, String sound, String van
      * @param parts   paths to the parts to draw, like {@code body/head}
      * @param hidden  paths to parts inside those that are left out, or null
      * @param type    how to draw it, or null for {@link Type#cutout}
-     * @param tint    a hex colour, or null
+     * @param tint    a hex colour, with how opaque it is in front if that isn't completely (like {@code A0FFFFFF}), or null
      * @param glow    whether it is always fully lit
      * @param cross   where to put two crossed planes with the whole texture, like a mushroom block, or null
      */
@@ -49,7 +50,7 @@ public record HeadDefinition(String mob, double chance, String sound, String van
         }
 
         public int colour() {
-            return tint == null ? -1 : 0xFF000000 | Integer.parseInt(tint, 16);
+            return tint == null ? -1 : (tint.length() > 6 ? 0 : 0xFF000000) | Integer.parseUnsignedInt(tint, 16);
         }
     }
 

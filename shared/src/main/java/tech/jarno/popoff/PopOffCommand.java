@@ -12,6 +12,7 @@ import tech.jarno.popoff.compat.Compat;
 import tech.jarno.popoff.config.MobSettings;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
@@ -27,7 +28,7 @@ public final class PopOffCommand {
                 .requires(Compat.gameMasters())
                 .then(Commands.literal("reload").executes(PopOffCommand::reload))
                 .then(Commands.literal("mob").then(Commands.argument("mob", Compat.idArgument()).suggests(Compat.suggestions(PopOffCommand::suggestMobs))
-                        .executes(context -> change(context, (settings, defaults) -> settings))
+                        .executes(context -> show(context, Compat.idArgument(context, "mob"), false))
                         .then(enabled(PopOffCommand::change))
                         .then(chance(PopOffCommand::change))
                         .then(reset(PopOffCommand::change))))
@@ -57,35 +58,51 @@ public final class PopOffCommand {
     }
 
     private static int reload(CommandContext<CommandSourceStack> context) {
-        List<String> problems = PopOff.loadConfig();
-        problems.forEach(problem -> context.getSource().sendFailure(Component.literal(problem)));
+        List<String> problems = report(context, PopOff.loadConfig());
         if (problems.isEmpty()) {
             context.getSource().sendSuccess(() -> text("commands.popoff.reload", "Reloaded config/popoff.toml"), true);
         }
         return problems.isEmpty() ? 1 : 0;
     }
 
+    /** Tells who ran the command what is wrong with the config file. */
+    private static List<String> report(CommandContext<CommandSourceStack> context, List<String> problems) {
+        problems.forEach(problem -> context.getSource().sendFailure(Component.literal(problem)));
+        return problems;
+    }
+
     private static int change(CommandContext<CommandSourceStack> context, BinaryOperator<MobSettings> change) {
         String mob = Compat.idArgument(context, "mob");
-        MobSettings before = PopOff.config().mob(mob);
-        if (before == null || !PopOff.heads().containsKey(mob)) {
-            context.getSource().sendFailure(text("commands.popoff.unknown", "%s has no head that Pop Off! knows about", mob));
-            return 0;
+        if (!PopOff.heads().containsKey(mob)) {
+            return show(context, mob, false);
         }
+        report(context, PopOff.refreshConfig());
+        MobSettings before = PopOff.config().mob(mob);
         MobSettings after = change.apply(before, PopOff.config().defaults(mob));
         if (!after.equals(before)) {
             PopOff.config().setMob(mob, after);
             save(context);
         }
-        context.getSource().sendSuccess(() -> after.enabled()
-                ? text("commands.popoff.mob.enabled", "%s drops its head %s%% of the time", Compat.entityName(mob), String.valueOf(after.chance()))
-                : text("commands.popoff.mob.disabled", "%s never drops its head (disabled, chance %s%%)", Compat.entityName(mob), String.valueOf(after.chance())),
-                !after.equals(before));
+        return show(context, mob, !after.equals(before));
+    }
+
+    /** Shows the settings of a mob, also to the other operators when they just changed. */
+    private static int show(CommandContext<CommandSourceStack> context, String mob, boolean changed) {
+        if (!PopOff.heads().containsKey(mob)) {
+            context.getSource().sendFailure(text("commands.popoff.unknown", "%s has no head that Pop Off! knows about", mob));
+            return 0;
+        }
+        MobSettings settings = PopOff.config().mob(mob);
+        context.getSource().sendSuccess(() -> settings.enabled()
+                ? text("commands.popoff.mob.enabled", "%s drops its head %s%% of the time", Compat.entityName(mob), String.valueOf(settings.chance()))
+                : text("commands.popoff.mob.disabled", "%s never drops its head (disabled, chance %s%%)", Compat.entityName(mob), String.valueOf(settings.chance())),
+                changed);
         return 1;
     }
 
     /** Changes every mob that is in the game, and returns how many of them have other settings now. */
     private static int changeAll(CommandContext<CommandSourceStack> context, BinaryOperator<MobSettings> change) {
+        report(context, PopOff.refreshConfig());
         int changed = 0;
         for (String mob : PopOff.heads().keySet()) {
             MobSettings before = PopOff.config().mob(mob);
@@ -105,7 +122,10 @@ public final class PopOffCommand {
 
     private static void save(CommandContext<CommandSourceStack> context) {
         try {
-            PopOff.config().save();
+            Path backup = PopOff.config().save();
+            if (backup != null) {
+                context.getSource().sendFailure(Component.literal("The config file had mistakes. It's kept as config/" + backup.getFileName()));
+            }
         } catch (IOException e) {
             PopOff.LOGGER.error("Can't save the config file", e);
             context.getSource().sendFailure(Component.literal(e.toString()));

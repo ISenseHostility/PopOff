@@ -13,6 +13,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
@@ -87,6 +89,14 @@ public final class Compat {
     public static void dropItem(LivingEntity mob, ItemStack stack) {
         if (mob.level() instanceof ServerLevel level) {
             mob.spawnAtLocation(level, stack);
+        }
+    }
+
+    /** Drops the item when the game is done with everything that happens right now, like an explosion of the mob itself. */
+    public static void dropItemLater(LivingEntity mob, ItemStack stack) {
+        MinecraftServer server = mob.level().getServer();
+        if (server != null) {
+            server.schedule(new TickTask(server.getTickCount(), () -> dropItem(mob, stack)));
         }
     }
 

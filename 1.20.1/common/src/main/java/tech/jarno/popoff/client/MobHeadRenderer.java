@@ -65,7 +65,7 @@ public class MobHeadRenderer implements BlockEntityRenderer<MobHeadBlockEntity> 
             HeadDefinition.Layer definition = layer.definition();
             int colour = definition.colour();
             layer.root().render(pose, buffers.getBuffer(renderType(definition)), definition.glow() ? LightTexture.FULL_BRIGHT : light, overlay,
-                    (colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F, 1);
+                    (colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F, (colour >>> 24) / 255F);
         }
     }
 

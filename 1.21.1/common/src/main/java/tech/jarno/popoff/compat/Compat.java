@@ -13,6 +13,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -82,6 +84,14 @@ public final class Compat {
 
     public static void dropItem(LivingEntity mob, ItemStack stack) {
         mob.spawnAtLocation(stack);
+    }
+
+    /** Drops the item when the game is done with everything that happens right now, like an explosion of the mob itself. */
+    public static void dropItemLater(LivingEntity mob, ItemStack stack) {
+        MinecraftServer server = mob.level().getServer();
+        if (server != null) {
+            server.tell(new TickTask(server.getTickCount(), () -> dropItem(mob, stack)));
+        }
     }
 
     /** A charged creeper makes only one mob drop its head. Returns whether this creeper still can, and counts it. */

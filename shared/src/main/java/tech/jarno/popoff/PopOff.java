@@ -39,9 +39,22 @@ public final class PopOff {
 
     /** Reads the config file again and logs what is wrong with it. */
     public static List<String> loadConfig() {
+        return read(config::load);
+    }
+
+    /** The same, but only if the file changed since the last time. */
+    public static List<String> refreshConfig() {
+        return read(config::refresh);
+    }
+
+    private interface Reader {
+        List<String> read() throws IOException;
+    }
+
+    private static List<String> read(Reader reader) {
         List<String> problems;
         try {
-            problems = config.load();
+            problems = reader.read();
         } catch (IOException e) {
             LOGGER.error("Can't read the config file", e);
             return List.of(e.toString());

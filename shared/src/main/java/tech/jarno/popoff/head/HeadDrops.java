@@ -37,7 +37,12 @@ public final class HeadDrops {
                 || source.getEntity() instanceof TamableAnimal pet && pet.isTame() && Compat.entityId(pet.getType()).equals("minecraft:wolf");
         if (blownOff || mob.getRandom().nextDouble() < config.dropChance(id, looting, byPlayer)) {
             // Empty when this version of another mod doesn't have the item. The game ignores that.
-            Compat.dropItem(mob, new ItemStack(Compat.item(head.itemId())));
+            ItemStack stack = new ItemStack(Compat.item(head.itemId()));
+            if (head.late()) {
+                Compat.dropItemLater(mob, stack);
+            } else {
+                Compat.dropItem(mob, stack);
+            }
         }
     }
 

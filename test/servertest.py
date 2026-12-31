@@ -211,8 +211,11 @@ def without_numbers(line):
 
 
 class Checks:
-    def __init__(self, target, server, known_noise=()):
+    BY_WOLF = 'execute as @e[tag=w] run damage @e[tag=t,limit=1] 1000 minecraft:mob_attack by @s'
+
+    def __init__(self, target, server, known_noise=(), afraid_of_wolves=()):
         self.known_noise = known_noise
+        self.afraid_of_wolves = afraid_of_wolves
         self.target, self.server, self.run = target, server, server.run
         self.config_file = target.folder / 'config' / 'popoff.toml'
         self.heads = {head['mob']: 'popoff:' + head['id'] if 'id' in head else full(head['vanilla']) for head in target.heads}
@@ -231,6 +234,24 @@ class Checks:
         # Without a forced chunk, a server without players stops everything after a while
         self.run('forceload add -16 -16 31 31', *[f'gamerule {rule} false' for rule in ('doMobSpawning', 'spawn_mobs', 'mobGriefing', 'mob_griefing')],
                  *[f'gamerule {rule} 0' for rule in ('maxEntityCramming', 'max_entity_cramming')])
+        if self.target.mod:
+            self.make_room()
+
+    def make_room(self):
+        """Some mods don't allow a flat world. Then everything would be inside the ground, so this makes an empty room there."""
+        boxes = [f'fill {x1} {y1} {z1} {x2} {y2} {z2} minecraft:{block}' for block, y1, y2, z1, z2, sides in (
+            ('barrier', -61, -44, -16, 31, ((-16, 7), (8, 31))), ('air', -60, -45, -15, 30, ((-15, 7), (8, 30)))) for x1, x2 in sides]
+        end = time.time() + 90
+        # It takes a while before the chunks are there
+        while any('not loaded' in line for line in self.run(*boxes)):
+            if time.time() > end:
+                raise RuntimeError('the chunks for the test did not load')
+            time.sleep(1)
+        # A block changes every time, unless there was a room already
+        room = self.run('setblock 0 -61 0 minecraft:stone', 'setblock 0 -60 0 minecraft:stone', 'setblock 0 -60 0 minecraft:air')
+        if sum('hanged the block' in line for line in room) != 3:
+            raise RuntimeError(f'there is no room for the test: {room}')
+        self.clear()
 
     def configure(self, text=None, off=(), **values):
         """Changes the default config and reloads it."""
@@ -352,6 +373,16 @@ class Checks:
         check(len(settings) == len(self.heads) and all(value == 'enabled = false, chance = 12.5' for _, value in settings), 'a command changes every mob', answers)
         answers = run('popoff all reset')
         check(self.config_file.read_text() == self.default, 'a command puts every mob back to how it started', answers)
+        self.configure()
+        self.config_file.write_text(self.default.replace('sheep = { enabled = true, chance = 5.0 }', 'sheep = { enabled = true, chance = 77.0 }'))
+        answers = run('popoff mob cow chance 42.5')
+        saved = self.config_file.read_text()
+        check('sheep = { enabled = true, chance = 77.0 }' in saved and 'cow = { enabled = true, chance = 42.5 }' in saved, 'commands keep what was changed in the file', answers)
+        self.configure(requirePlayerKill='maybe')
+        mistaken = self.config_file.read_text()
+        answers = run('popoff mob cow chance 42.5')
+        backup = self.config_file.with_name('popoff.toml.bak')
+        check(backup.exists() and backup.read_text() == mistaken and 'cow = { enabled = true, chance = 42.5 }' in self.config_file.read_text(), 'commands keep a copy of a file with mistakes', answers)
         answers = self.configure(requirePlayerKill='maybe', lootingBonus='many')
         check(sum("'maybe'" in line or "'many'" in line for line in answers) >= 2, 'mistakes in the config are reported', answers)
 
@@ -385,16 +416,19 @@ class Checks:
     def everything_of_the_mod(self):
         """The same checks for the mobs of another mod, one by one."""
         run, check = self.run, self.check
-        by_player = 'execute as @e[tag=w] run damage @e[tag=t,limit=1] 1000 minecraft:mob_attack by @s'
         for mob in self.mod_mobs:
             head = self.heads[mob]
+            # When the mod itself can't handle the wolf, any kill has to count
+            wolf = mob not in self.afraid_of_wolves
+            kill, anyone = (self.BY_WOLF, {}) if wolf else ('kill @e[tag=t]', {'requirePlayerKill': 'false'})
+            self.configure(chance='100.0', **anyone)
+            heads = self.kill_slowly(mob, kill)
+            check(heads == {head: 1}, f'{mob} drops its head for ' + ('a player\'s wolf' if wolf else 'anyone'), dict(heads))
             self.configure(chance='100.0')
-            heads = self.kill_slowly(mob, by_player)
-            check(heads == {head: 1}, f'{mob} drops its head for a player\'s wolf', dict(heads))
             heads = self.kill_slowly(mob, 'kill @e[tag=t]')
             check(not heads, f'{mob} drops no head without a player', dict(heads))
-            self.configure(chance='100.0', off=(mob,))
-            heads = self.kill_slowly(mob, by_player)
+            self.configure(chance='100.0', off=(mob,), **anyone)
+            heads = self.kill_slowly(mob, kill)
             check(not heads, f'{mob} can be switched off', dict(heads))
         self.configure()
         mob = self.mod_mobs[0]
@@ -410,7 +444,7 @@ def test(target):
     try:
         if target.missing:
             raise RuntimeError(target.missing)
-        known_noise = set()
+        known_noise, afraid_of_wolves = set(), set()
         if target.mod:
             # What the other mod warns about without Pop Off! doesn't count
             target.install(pop_off=False)
@@ -420,12 +454,16 @@ def test(target):
             checks.prepare()
             for mob in checks.mod_mobs:
                 checks.kill_slowly(mob, 'kill @e[tag=t]')
+                before = len(server.lines)
+                checks.kill_slowly(mob, checks.BY_WOLF)
+                if any('unexpected error' in line for line in server.lines[before:]):
+                    afraid_of_wolves.add(mob)
             server.stop()
             known_noise, checks = {without_numbers(line) for line in noise(server)}, None
         target.install()
         server = target.start()
         server.wait_for_start()
-        checks = Checks(target, server, known_noise)
+        checks = Checks(target, server, known_noise, afraid_of_wolves)
         checks.everything()
     except Exception as error:  # One broken server must not stop the others
         failed = (checks.failed if checks else []) + [f'{type(error).__name__}: {error}']
@@ -435,7 +473,8 @@ def test(target):
         if server:
             server.stop()
     passed = checks.passed if checks else 0
-    print(f'{"FAIL" if failed else "ok  "} {target.name}: {passed} checks passed, {len(failed)} failed ({time.time() - started:.0f}s)', *[f'\n     {line}' for line in failed], sep='', flush=True)
+    print(f'{"FAIL" if failed else "ok  "} {target.name}: {passed} checks passed, {len(failed)} failed ({time.time() - started:.0f}s)',
+          *[f'\n     {mob}: the mod has an error when a wolf kills it, also without Pop Off!' for mob in sorted(checks.afraid_of_wolves if checks else ())], *[f'\n     {line}' for line in failed], sep='', flush=True)
     return not failed
 
 

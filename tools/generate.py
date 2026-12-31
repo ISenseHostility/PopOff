@@ -124,8 +124,9 @@ def main(models, jar, mods, output):
     for h in HEADS:
         if ":".join(split(h["mob"])) not in entities:
             continue
-        space, sound = split(h["sound"])
-        out = {"mob": h["mob"], "chance": h["chance"], "sound": ("" if space == "minecraft" else space + ":") + "entity." + sound}
+        out = {"mob": h["mob"], "chance": h["chance"], "sound": h["sound"].removeprefix("minecraft:")}
+        if h["late"]:
+            out["late"] = True
         if h["vanilla"]:
             lines.append(json.dumps(out | {"vanilla": h["vanilla"]}))
             continue

@@ -8,6 +8,8 @@ versions are written as "new|old", and the first one that exists in a version is
     hide      parts inside those that are left out
     overhang  parts that are drawn, but don't count for the size of the block
     tilt      degrees to tip the head forward, for models that have their face on top
+    note      the sound for note blocks, for mobs whose sounds aren't named entity.<mob>.<sound>
+    late      drops the head a moment after the mob died, for mobs whose own explosion would destroy it
     size      the longest side of the head in pixels (default: as in the game, but 6 to 13)
 
 Everything without a namespace is vanilla's. Mobs of other mods are at the end, one block per mod: there a namespace is
@@ -41,14 +43,19 @@ def named(options):
     return "|".join(o if ":" in o or not MOD else f"{MOD}:{o}" for o in options.split("|"))
 
 
+def entity_sound(name):
+    space, _, sound = named(name).rpartition(":")
+    return (space + ":" if space else "") + "entity." + sound
+
+
 def head(mob, texture=None, parts="head", *more, model=None, chance=5, sound="ambient", hide="", type="cutout",
-         tint=None, glow=False, overhang="", size=None, turn=0, tilt=0, vanilla=None, skull=False, particle=None):
+         tint=None, glow=False, overhang="", size=None, turn=0, tilt=0, vanilla=None, skull=False, particle=None, note=None, late=False):
     layers = [] if vanilla else [layer(model or f"{mob}#main", texture, parts, hide, type, tint, glow), *more]
     name = mob.removesuffix("_skeleton") + "_skull" if skull else mob + "_head"
     HEADS.append(dict(mob=named(mob), id=None if vanilla else f"{MOD}_{name}" if MOD else name,
                       vanilla=vanilla and named(vanilla), chance=chance,
-                      sound=named(sound if "." in sound else f"{mob}.{sound}"), layers=layers,
-                      overhang=overhang.split(), size=size, turn=turn, tilt=tilt, particle=particle))
+                      sound=named(note) if note else entity_sound(sound if "." in sound else f"{mob}.{sound}"), layers=layers,
+                      overhang=overhang.split(), size=size, turn=turn, tilt=tilt, particle=particle, late=late))
 
 
 def eyes(model, texture, parts="head", hide="", type="eyes"):
@@ -231,3 +238,31 @@ head("lush_creeper", "lush_creeper/base", "head", layer("lush_creeper#outer", "l
 head("sunken", "sunken/fire", HUMAN, overhang="hat")
 # Its name in 1.20.1
 head("sunken_skeleton", "sunken_skeleton/fire", HUMAN, overhang="hat")
+
+mod("betterend")
+# The bell, without the tentacles
+head("cubozoa", "cubozoa/cubozoa", "body", eyes("cubozoa#main", "cubozoa/cubozoa_glow", "body", " ".join(f"tentacle_center_{i}" for i in range(1, 5))),
+     hide=" ".join(f"tentacle_center_{i}" for i in range(1, 5)), type="translucent", chance=10, sound="minecraft:salmon.flop")
+head("dragonfly", "dragonfly", "head", eyes("dragonfly#main", "dragonfly_glow"), chance=10, note="betterend.entity.dragonfly")
+head("end_fish", "end_fish/end_fish_0", "body", eyes("endfish#main", "end_fish/end_fish_0_glow", "body", "tail_fin"), model="endfish#main",
+     hide="tail_fin", overhang="top_fin bottom_fin right_fin left_fin", sound="minecraft:tropical_fish.flop", size=8)
+head("end_slime", "end_slime/end_slime", "body right_eye left_eye mouth crop",
+     eyes("endslime#main", "end_slime/end_slime_glow", "right_eye left_eye mouth"),
+     layer("endslime_shell#main", "end_slime/end_slime", "body", type="translucent", tint="A0FFFFFF"),
+     model="endslime#main", chance=1, sound="minecraft:slime.squish", overhang="crop")
+head("shadow_walker", "shadow_walker", HUMAN, model="minecraft:player#main", note="betterend.entity.shadow_walker")
+# Only makes a sound when it goes into its hive
+head("silk_moth", "silk_moth", "head", model="silkmoth#main", chance=10, note="minecraft:block.beehive.enter",
+     overhang="tendril_r_r1 tendril_r_r2")
+
+mod("betternether")
+# Every firefly has its own bright colour, and the mod draws its glow twice
+head("firefly", "firefly", "body", *[layer("firefly#main", "firefly", "glow", type="translucent", tint="FFE640", glow=True)] * 2,
+     hide="tail", chance=10, note="betternether.mob.firefly.fly", glow=True)
+head("flying_pig", "flying_pig", "head", chance=10, sound="minecraft:pig.ambient", overhang="right_ear left_ear")
+head("hydrogen_jellyfish", "jellyfish", "body", model="hydrogen_jelly#main", hide=" ".join(f"leg_1_{i} wing_{i}" for i in range(8)),
+     chance=10, note="betternether.mob.jellyfish", glow=True, late=True)
+head("jungle_skeleton", "jungle_skeleton", HUMAN, sound="minecraft:skeleton.ambient", overhang=" ".join(f"leave_{i}" for i in range(4)))
+head("naga", "naga", "head", note="betternether.mob.naga_idle")
+head("skull", "skull", "head", layer("skull#main", "skull_glow", type="translucent", glow=True), sound="minecraft:skeleton.ambient")
+NO_HEAD["betternether:naga_projectile"] = "what a naga shoots"

@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +38,10 @@ public final class PopOffConfig {
     private boolean chargedCreepers = true;
     /** Everything in the file, including mobs this Minecraft version doesn't have, so sharing a file loses nothing. */
     private Map<String, MobSettings> mobs;
+    /** What the file looked like when it was last read or written, to notice that someone changed it. */
+    private byte[] seen;
+    /** Whether the file has mistakes, so saving would lose what the player wrote there. */
+    private boolean mistakes;
 
     /**
      * @param known     the settings every mob with a head starts out with, by entity ID
@@ -62,8 +67,12 @@ public final class PopOffConfig {
             save();
             return List.of();
         }
+        // Also when it can't even be read
+        mistakes = true;
+        byte[] content = Files.readAllBytes(file);
         TomlFile toml = TomlFile.parse(Files.readAllLines(file, StandardCharsets.UTF_8));
         reset();
+        seen = content;
         List<String> problems = new ArrayList<>(toml.problems);
         Map<String, Object> general = toml.section(GENERAL);
         enabled = read(general, "enabled", Boolean.class, enabled, GENERAL, problems);
@@ -89,6 +98,7 @@ public final class PopOffConfig {
             }
             mobs.put(mob, settings);
         });
+        mistakes = !problems.isEmpty();
 
         if (problems.isEmpty() && !toml.section(MOBS).keySet().stream().map(PopOffConfig::entityId).toList().containsAll(defaults.keySet())) {
             save();
@@ -96,8 +106,21 @@ public final class PopOffConfig {
         return problems;
     }
 
-    /** Writes the current settings to the file, with comments. */
-    public synchronized void save() throws IOException {
+    /**
+     * Reads the file again if it changed since the last time, so {@link #save()} doesn't undo what someone wrote in it.
+     *
+     * @return what is wrong with the file, like {@link #load()}
+     */
+    public synchronized List<String> refresh() throws IOException {
+        return Files.notExists(file) || Arrays.equals(Files.readAllBytes(file), seen) ? List.of() : load();
+    }
+
+    /**
+     * Writes the current settings to the file, with comments.
+     *
+     * @return the copy of the old file, when that had mistakes the player may still want to fix, or null
+     */
+    public synchronized Path save() throws IOException {
         List<String> lines = new ArrayList<>(List.of(
                 "# Pop Off! config. Save the file and run /popoff reload in the game, or restart, to use your changes.",
                 "",
@@ -122,7 +145,16 @@ public final class PopOffConfig {
         // Write next to the file first, so a crash halfway never leaves a broken config behind
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Files.write(temporary, lines, StandardCharsets.UTF_8);
+        byte[] content = Files.readAllBytes(temporary);
+        Path backup = null;
+        if (mistakes && Files.exists(file)) {
+            backup = file.resolveSibling(file.getFileName() + ".bak");
+            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+        }
         Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+        seen = content;
+        mistakes = false;
+        return backup;
     }
 
     /**

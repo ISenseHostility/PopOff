@@ -33,6 +33,22 @@
       "26.1.x": {"fabric": ["CBqydKTr"], "neoforge": ["lEVp8xmG"]},
       "26.2": {"fabric": ["ldF03LkA"]},
       "26.3": {"fabric": ["mxbWA9DX"], "neoforge": ["qzO4oVaD"]}
+    },
+    "betterend": {
+      "1.20.1": {"fabric": ["iXOeZwfF", "t2JmkvrM"]},
+      "1.21.1": {"fabric": ["4qhBEg6J", "TxWM7AW8", "mPmeykPR", "NWOZ9B7R"]},
+      "26.1.x": {"fabric": ["pdAvZW1o", "ZacNApqF", "cZbcxuae", "zXViMtpH"]},
+      "26.2": {"fabric": ["6kQHZbDi", "KJDGvvMz", "bxubK1rM", "DR82O3zX"]},
+      "26.3": {"fabric": ["bJL5FcNQ", "mHYU0PyA", "nuoLrwz1", "fBmgx2P5"], "neoforge": ["ukIi3Dbg", "QmYURzzE", "atilwfwD", "Y88rJ4S4"]},
+      "26.4.x": {"fabric": ["S64SVi7D", "zw8xDLE8", "XZP2VLJ3", "xP2nWCQW"]}
+    },
+    "betternether": {
+      "1.20.1": {"fabric": ["Bsjj579o", "t2JmkvrM"]},
+      "1.21.1": {"fabric": ["M1o6hR2m", "TxWM7AW8", "mPmeykPR", "NWOZ9B7R"]},
+      "26.1.x": {"fabric": ["BZRWwV4c", "ZacNApqF", "cZbcxuae", "zXViMtpH"]},
+      "26.2": {"fabric": ["Ctnph3z8", "KJDGvvMz", "bxubK1rM", "DR82O3zX"]},
+      "26.3": {"fabric": ["N7oYJ270", "mHYU0PyA", "nuoLrwz1", "fBmgx2P5"], "neoforge": ["cxPaZqOO", "QmYURzzE", "atilwfwD", "Y88rJ4S4"]},
+      "26.4.x": {"fabric": ["YlfgZ8p0", "zw8xDLE8", "XZP2VLJ3", "xP2nWCQW"]}
     }
   }
 }
