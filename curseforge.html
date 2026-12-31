@@ -23,7 +23,7 @@
 
 <ul>
 <li><strong>💀 Every vanilla mob:</strong> all of them, from allay to zombified piglin, bosses included. That's 84 new heads on Minecraft 26.4, next to the ones the game already has.</li>
-<li><strong>🧩 Other mods too:</strong> mobs from <a href="https://modrinth.com/mod/friends-and-foes">Friends &amp; Foes</a>, <a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a>, <a href="https://modrinth.com/mod/illager-invasion">Illager Invasion</a> and <a href="https://modrinth.com/mod/promenade">Promenade</a> drop their heads as well. You don't need those mods to use Pop Off!.</li>
+<li><strong>🧩 Other mods too:</strong> mobs from <a href="https://modrinth.com/mod/friends-and-foes">Friends &amp; Foes</a>, <a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a>, <a href="https://modrinth.com/mod/illager-invasion">Illager Invasion</a>, <a href="https://modrinth.com/mod/promenade">Promenade</a>, <a href="https://modrinth.com/mod/betterend">BetterEnd</a> and <a href="https://modrinth.com/mod/betternether">BetterNether</a> drop their heads as well. You don't need those mods to use Pop Off!.</li>
 <li><strong>🎨 Straight from the mob:</strong> every head is cut out of the mob's own model and uses its own texture. It looks exactly like the real thing, with your resource pack too.</li>
 <li><strong>⚙️ Your rules:</strong> set the drop chance per mob from 0% to 100%, or switch a mob off completely.</li>
 <li><strong>🧱 Real blocks:</strong> place heads on the floor in 16 directions, or hang them on a wall, just like vanilla heads.</li>
@@ -63,14 +63,15 @@
 
 <table>
 <thead>
-<tr><th>Chance</th><th>Friends &amp; Foes</th><th>Mutant Monsters</th><th>Illager Invasion</th><th>Promenade</th></tr>
+<tr><th>Chance</th><th>Friends &amp; Foes</th><th>Mutant Monsters</th><th>Illager Invasion</th><th>Promenade</th><th>BetterEnd</th><th>BetterNether</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>100%</strong></td><td></td><td></td><td>Invoker</td><td></td></tr>
-<tr><td><strong>25%</strong></td><td>Wildfire</td><td>Mutant creeper, mutant enderman, mutant snow golem, mutant zombie</td><td></td><td></td></tr>
-<tr><td><strong>10%</strong></td><td>Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem</td><td>Spider pig</td><td>Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer</td><td>Capybara</td></tr>
-<tr><td><strong>5%</strong></td><td></td><td>Creeper minion, endersoul clone</td><td>Basher, marauder, provoker, surrendered</td><td>Duck, lush creeper, sunken</td></tr>
-<tr><td><strong>0%</strong></td><td></td><td>Mutant skeleton, because it always leaves its skull behind when it falls apart</td><td></td><td></td></tr>
+<tr><td><strong>100%</strong></td><td></td><td></td><td>Invoker</td><td></td><td></td><td></td></tr>
+<tr><td><strong>25%</strong></td><td>Wildfire</td><td>Mutant creeper, mutant enderman, mutant snow golem, mutant zombie</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><strong>10%</strong></td><td>Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem</td><td>Spider pig</td><td>Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer</td><td>Capybara</td><td>Cubozoa, dragonfly, silk moth</td><td>Firefly, flying pig, hydrogen jellyfish</td></tr>
+<tr><td><strong>5%</strong></td><td></td><td>Creeper minion, endersoul clone</td><td>Basher, marauder, provoker, surrendered</td><td>Duck, lush creeper, sunken</td><td>End fish, shadow walker</td><td>Jungle skeleton, naga, skull</td></tr>
+<tr><td><strong>1%</strong></td><td></td><td></td><td></td><td></td><td>End slime</td><td></td></tr>
+<tr><td><strong>0%</strong></td><td></td><td>Mutant skeleton, because it always leaves its skull behind when it falls apart</td><td></td><td></td><td></td><td></td></tr>
 </tbody>
 </table>
 
@@ -84,7 +85,7 @@
 
 <ul>
 <li><strong>Ender dragon:</strong> its head appears at the feet of the nearest player, so it can't fall into the portal.</li>
-<li><strong>Slimes and magma cubes:</strong> every one you kill can drop a head, small ones too. That's why their chance is low.</li>
+<li><strong>Slimes, magma cubes and end slimes:</strong> every one you kill can drop a head, small ones too. That's why their chance is low.</li>
 <li><strong>Charged creepers:</strong> a mob they blow up always drops its head, even with a chance of 0%. Each creeper makes one head pop off, like in vanilla.</li>
 <li><strong>Babies</strong> don't drop heads, just like they don't drop other loot.</li>
 <li><strong>Colours and types:</strong> every mob has one head. A black sheep and a jungle villager drop the same heads as a white sheep and a plains villager.</li>
@@ -165,6 +166,8 @@ warden = { enabled = true, chance = 100.0 }
 </tbody>
 </table>
 
+<p>These commands save to the same file, and keep what you changed there. If the file has a mistake in it, a copy of it stays behind as <code>config/popoff.toml.bak</code>.</p>
+
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/PopOff/HEAD/branding/headers/compatibility.gif" alt="Compatibility" width="800" /></p>
 
 <p>Mobs from these mods drop their own heads. This is what we tested it on:</p>
@@ -178,6 +181,8 @@ warden = { enabled = true, chance = 100.0 }
 <tr><td><a href="https://modrinth.com/mod/mutant-monsters">Mutant Monsters</a></td><td>7, and the mutant skeleton's own skull</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td></tr>
 <tr><td><a href="https://modrinth.com/mod/illager-invasion">Illager Invasion</a></td><td>11</td><td>Fabric, Forge, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>–</td><td>–</td></tr>
 <tr><td><a href="https://modrinth.com/mod/promenade">Promenade</a></td><td>4</td><td>Fabric</td><td>Fabric, NeoForge</td><td>Fabric, NeoForge</td><td>Fabric</td><td>Fabric, NeoForge</td><td>–</td></tr>
+<tr><td><a href="https://modrinth.com/mod/betterend">BetterEnd</a></td><td>6</td><td>Fabric</td><td>Fabric</td><td>Fabric</td><td>Fabric</td><td>Fabric, NeoForge</td><td>Fabric</td></tr>
+<tr><td><a href="https://modrinth.com/mod/betternether">BetterNether</a></td><td>6</td><td>Fabric</td><td>Fabric</td><td>Fabric</td><td>Fabric</td><td>Fabric, NeoForge</td><td>Fabric</td></tr>
 </tbody>
 </table>
 

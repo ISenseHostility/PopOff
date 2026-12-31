@@ -2,6 +2,16 @@
 
 Every version of the mod is for all supported Minecraft versions and loaders.
 
+## 1.0.3
+
+Heads from the End and the Nether, and commands that respect your config file.
+
+- 🌌 **BetterEnd:** 6 new heads, for the cubozoa, dragonfly, end fish, end slime, shadow walker and silk moth.
+- 🔥 **BetterNether:** 6 new heads, for the firefly, flying pig, hydrogen jellyfish, jungle skeleton, naga and skull.
+- 🧩 Both work on every Minecraft version Pop Off! supports: on Fabric, and on NeoForge for Minecraft 26.3. Like with the other mods, their heads only show up when you have the mod.
+- 🐛 Fixed: `/popoff mob` and `/popoff all` threw away changes you had saved in `config/popoff.toml` but not reloaded yet. Now they read the file first.
+- 🐛 Fixed: the same commands also threw away lines with a mistake in them. Now your old file is kept as `config/popoff.toml.bak`, so you can still fix them.
+
 ## 1.0.2
 
 More heads from other mods, and commands to change every mob at once.

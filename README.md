@@ -33,7 +33,7 @@ You control the rules: rare pops, guaranteed pops or no pops at all, for every m
 <img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **💀 Every vanilla mob:** all of them, from allay to zombified piglin, bosses included. That's 84 new heads on Minecraft 26.4, next to the ones the game already has.
-- **🧩 Other mods too:** mobs from [Friends & Foes](https://modrinth.com/mod/friends-and-foes), [Mutant Monsters](https://modrinth.com/mod/mutant-monsters), [Illager Invasion](https://modrinth.com/mod/illager-invasion) and [Promenade](https://modrinth.com/mod/promenade) drop their heads as well. You don't need those mods to use Pop Off!.
+- **🧩 Other mods too:** mobs from [Friends & Foes](https://modrinth.com/mod/friends-and-foes), [Mutant Monsters](https://modrinth.com/mod/mutant-monsters), [Illager Invasion](https://modrinth.com/mod/illager-invasion), [Promenade](https://modrinth.com/mod/promenade), [BetterEnd](https://modrinth.com/mod/betterend) and [BetterNether](https://modrinth.com/mod/betternether) drop their heads as well. You don't need those mods to use Pop Off!.
 - **🎨 Straight from the mob:** every head is cut out of the mob's own model and uses its own texture. It looks exactly like the real thing, with your resource pack too.
 - **⚙️ Your rules:** set the drop chance per mob from 0% to 100%, or switch a mob off completely.
 - **🧱 Real blocks:** place heads on the floor in 16 directions, or hang them on a wall, just like vanilla heads.
@@ -66,13 +66,14 @@ These are the chances the mod starts out with. You can change every one of them.
 
 And these are for the mobs of [other mods](#compatibility), if you have them:
 
-| Chance | Friends & Foes | Mutant Monsters | Illager Invasion | Promenade |
-| ---: | --- | --- | --- | --- |
-| **100%** | | | Invoker | |
-| **25%** | Wildfire | Mutant creeper, mutant enderman, mutant snow golem, mutant zombie | | |
-| **10%** | Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem | Spider pig | Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer | Capybara |
-| **5%** | | Creeper minion, endersoul clone | Basher, marauder, provoker, surrendered | Duck, lush creeper, sunken |
-| **0%** | | Mutant skeleton, because it always leaves its skull behind when it falls apart | | |
+| Chance | Friends & Foes | Mutant Monsters | Illager Invasion | Promenade | BetterEnd | BetterNether |
+| ---: | --- | --- | --- | --- | --- | --- |
+| **100%** | | | Invoker | | | |
+| **25%** | Wildfire | Mutant creeper, mutant enderman, mutant snow golem, mutant zombie | | | | |
+| **10%** | Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem | Spider pig | Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer | Capybara | Cubozoa, dragonfly, silk moth | Firefly, flying pig, hydrogen jellyfish |
+| **5%** | | Creeper minion, endersoul clone | Basher, marauder, provoker, surrendered | Duck, lush creeper, sunken | End fish, shadow walker | Jungle skeleton, naga, skull |
+| **1%** | | | | | End slime | |
+| **0%** | | Mutant skeleton, because it always leaves its skull behind when it falls apart | | | | |
 
 Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends & Foes is there up to 1.21.1, and the sunken of Promenade is called sunken skeleton on 1.20.1.
 
@@ -84,7 +85,7 @@ When a mob dies, the mod rolls the dice: the chance from the config, plus one pe
 A few mobs are special:
 
 - **Ender dragon:** its head appears at the feet of the nearest player, so it can't fall into the portal.
-- **Slimes and magma cubes:** every one you kill can drop a head, small ones too. That's why their chance is low.
+- **Slimes, magma cubes and end slimes:** every one you kill can drop a head, small ones too. That's why their chance is low.
 - **Charged creepers:** a mob they blow up always drops its head, even with a chance of 0%. Each creeper makes one head pop off, like in vanilla.
 - **Babies** don't drop heads, just like they don't drop other loot.
 - **Colours and types:** every mob has one head. A black sheep and a jungle villager drop the same heads as a white sheep and a plains villager.
@@ -158,6 +159,8 @@ Operators can do the same in the game. For mobs of other mods, use the full name
 | `/popoff all reset` | Gives every mob the settings it started out with |
 | `/popoff reload` | Reads the config file again |
 
+These commands save to the same file, and keep what you changed there. If the file has a mistake in it, a copy of it stays behind as `config/popoff.toml.bak`.
+
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
@@ -169,6 +172,8 @@ Mobs from these mods drop their own heads. This is what we tested it on:
 | [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) | 7, and the mutant skeleton's own skull | Fabric, Forge, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge |
 | [Illager Invasion](https://modrinth.com/mod/illager-invasion) | 11 | Fabric, Forge, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | – | – |
 | [Promenade](https://modrinth.com/mod/promenade) | 4 | Fabric | Fabric, NeoForge | Fabric, NeoForge | Fabric | Fabric, NeoForge | – |
+| [BetterEnd](https://modrinth.com/mod/betterend) | 6 | Fabric | Fabric | Fabric | Fabric | Fabric, NeoForge | Fabric |
+| [BetterNether](https://modrinth.com/mod/betternether) | 6 | Fabric | Fabric | Fabric | Fabric | Fabric, NeoForge | Fabric |
 
 A – means that the mod isn't out for that Minecraft version yet.
 
@@ -233,7 +238,7 @@ Once the jars are built, test them on real servers. This accepts the [Minecraft 
 python3 test/servertest.py --accept-eula
 ```
 
-Add `--mod friendsandfoes` to test the heads of that mod. The others are `mutantmonsters`, `illagerinvasion` and `promenade`.
+Add `--mod friendsandfoes` to test the heads of that mod. The others are `mutantmonsters`, `illagerinvasion`, `promenade`, `betterend` and `betternether`.
 
 <details>
 <summary><b>Publishing a release</b></summary>
