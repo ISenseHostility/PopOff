@@ -57,7 +57,8 @@ public final class HeadModel {
         }
         ModelPart scaled = new ModelPart(List.of(), parts);
         scaled.setPos(head.offset()[0], head.offset()[1], head.offset()[2]);
-        scaled.xScale = scaled.yScale = scaled.zScale = head.scale();
+        scaled.xScale = scaled.zScale = head.scale();
+        scaled.yScale = head.scale() * (head.squash() == 0 ? 1 : head.squash());
         ModelPart root = new ModelPart(List.of(), Map.of("head", scaled));
         root.yRot = (float) Math.toRadians(head.turn());
         return root;

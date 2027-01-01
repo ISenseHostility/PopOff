@@ -373,6 +373,15 @@ class Checks:
         check(len(settings) == len(self.heads) and all(value == 'enabled = false, chance = 12.5' for _, value in settings), 'a command changes every mob', answers)
         answers = run('popoff all reset')
         check(self.config_file.read_text() == self.default, 'a command puts every mob back to how it started', answers)
+        answers = run('popoff mod minecraft chance 12.5')
+        settings = re.findall(r'^"?([\w:]+)"? = \{ .*chance = (.*) \}', self.config_file.read_text(), re.M)
+        check(len(settings) == len(self.heads) and all(chance == '12.5' for mob, chance in settings if ':' not in mob)
+              and all(chance != '12.5' for mob, chance in settings if ':' in mob), 'a command changes only the mobs of the game', answers)
+        answers = run('popoff mod minecraft reset')
+        check(self.config_file.read_text() == self.default, 'a command puts the mobs of the game back to how they started', answers)
+        self.config_file.write_text('\ufeff' + self.default, encoding='utf-8')
+        answers = run('popoff reload')
+        check(any('Reloaded' in line for line in answers), 'a config with a byte order mark is fine', answers)
         self.configure()
         self.config_file.write_text(self.default.replace('sheep = { enabled = true, chance = 5.0 }', 'sheep = { enabled = true, chance = 77.0 }'))
         answers = run('popoff mob cow chance 42.5')
@@ -434,6 +443,13 @@ class Checks:
         mob = self.mod_mobs[0]
         answers = run(f'popoff mob {mob} chance 42.5')
         check(f'"{mob}" = {{ enabled = true, chance = 42.5 }}' in self.config_file.read_text(), 'commands change the config of a mod\'s mob', answers)
+        self.configure()
+        mod = mob.split(':')[0]
+        answers = run(f'popoff mod {mod} enabled false')
+        off = set(re.findall(r'^"?([\w:]+)"? = \{ enabled = false', self.config_file.read_text(), re.M))
+        check(off == set(self.mod_mobs), 'a command switches off all mobs of the mod', answers)
+        answers = run(f'popoff mod {mod} reset')
+        check(self.config_file.read_text() == self.default, 'a command puts the mobs of the mod back to how they started', answers)
         self.clear()
 
 

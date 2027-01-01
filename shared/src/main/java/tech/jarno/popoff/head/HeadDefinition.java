@@ -22,6 +22,7 @@ import java.util.List;
  * @param id       the ID of Pop Off!'s head, without {@code popoff:}
  * @param size     width, height and depth in pixels
  * @param scale    how much smaller or bigger than the mob the head is
+ * @param squash   how much lower than its model the mob is drawn, like 0.5 for half as high, or 0 when it isn't
  * @param offset   moves the head to the middle of the block, in pixels
  * @param turn     degrees to turn the model, for models that face backwards
  * @param tilt     degrees to tip the head forward, for models that have their face on top
@@ -29,7 +30,7 @@ import java.util.List;
  * @param layers   what to draw, from back to front
  */
 public record HeadDefinition(String mob, double chance, String sound, String vanilla, String id, float[] size, float scale,
-                             float[] offset, float turn, float tilt, boolean late, List<Layer> layers) {
+                             float squash, float[] offset, float turn, float tilt, boolean late, List<Layer> layers) {
 
     /**
      * Parts of one entity model, drawn with one entity texture.

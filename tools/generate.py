@@ -54,7 +54,7 @@ def resolve(root, names, what, within=None):
     return [p for p in dict.fromkeys(paths) if not any(p != q and p[:len(q)] == q for q in paths)]
 
 
-def boxes(root, paths, hidden, tilt=0):
+def boxes(root, paths, hidden, tilt=0, squash=0):
     """The corners of every cube that is drawn, with the rotations of the parents removed."""
     corners = []
 
@@ -78,7 +78,7 @@ def boxes(root, paths, hidden, tilt=0):
             part = part["children"][name]
             pos = [pos[i] + part["pose"][i] for i in range(3)]
         enter(part["children"][path[-1]], path, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], tuple(pos), True)
-    return corners
+    return [(x, y * (squash or 1), z) for x, y, z in corners]
 
 
 def bounds(corners):
@@ -149,8 +149,8 @@ def main(models, jar, mods, output):
             paths = resolve(root, l["parts"], h["mob"])
             hidden = resolve(root, l["hide"], h["mob"], paths) if l["hide"] else []
             overhang = [p for n in h["overhang"] for p in find(root, n.rstrip("?")) if any(p[:len(w)] == w for w in paths)]
-            solid += boxes(root, [p for p in paths if p not in overhang], hidden + overhang, h["tilt"])
-            full += boxes(root, paths, hidden, h["tilt"])
+            solid += boxes(root, [p for p in paths if p not in overhang], hidden + overhang, h["tilt"], h["squash"])
+            full += boxes(root, paths, hidden, h["tilt"], h["squash"])
             entry = {"model": model, "texture": texture(l["texture"]), "parts": ["/".join(p) for p in paths]}
             if hidden:
                 entry["hidden"] = ["/".join(p) for p in hidden]
@@ -179,6 +179,8 @@ def main(models, jar, mods, output):
         r = lambda v: round(v, 3) + 0.0
         out |= {"id": h["id"], "size": [r(w), r(y), r(d)], "scale": r(scale),
                 "offset": [r(-(b[0] + b[3]) / 2 * scale), r(-b[4] * scale), r(-(b[2] + b[5]) / 2 * scale)]}
+        if h["squash"]:
+            out["squash"] = h["squash"]
         if h["turn"]:
             out["turn"] = h["turn"]
         if h["tilt"]:

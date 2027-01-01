@@ -49,6 +49,22 @@
       "26.2": {"fabric": ["Ctnph3z8", "KJDGvvMz", "bxubK1rM", "DR82O3zX"]},
       "26.3": {"fabric": ["N7oYJ270", "mHYU0PyA", "nuoLrwz1", "fBmgx2P5"], "neoforge": ["cxPaZqOO", "QmYURzzE", "atilwfwD", "Y88rJ4S4"]},
       "26.4.x": {"fabric": ["YlfgZ8p0", "zw8xDLE8", "XZP2VLJ3", "xP2nWCQW"]}
+    },
+    "enderzoology": {
+      "1.20.1": {"fabric": ["cGuAidm3", "QSW0oJPl", "HvR3IdRE"], "forge": ["587S3cKr", "hOfDHA4g"], "neoforge": ["587S3cKr", "hOfDHA4g"]},
+      "1.21.1": {"fabric": ["1l0T9jm4", "IV6k1yRp", "N5qzq0XV"], "neoforge": ["OR1IjCku", "kmN5PWk9"]},
+      "26.1.x": {"fabric": ["1rLsol2N", "cPeqCZKe", "jUe0ucoE"], "neoforge": ["JD3kUKPm", "ntQknrEC"]},
+      "26.2": {"fabric": ["ZH7vZ3hL", "TXPuVSH3", "rSd3GiG8"], "neoforge": ["CpDX6kHE", "XkWV0WSp"]},
+      "26.3": {"fabric": ["bMq6DjAa", "DD11hxwX", "JpKvrr9J"], "neoforge": ["3xD32sMJ", "CgGKiu2a"]},
+      "26.4.x": {"fabric": ["cWYREmmj", "l7g01Nk8", "m3XFVcWH"], "neoforge": ["iScKlj4b", "AdU3yiZD"]}
+    },
+    "variantsandventures": {
+      "1.20.1": {"fabric": ["XgS5vZNC"], "forge": ["SzwGQEcG"], "neoforge": ["SzwGQEcG"]},
+      "1.21.1": {"fabric": ["XQZuvnba"], "neoforge": ["5RByYYYw"]},
+      "26.1.x": {"fabric": ["EhYESGEI"], "neoforge": ["BCxsdpW0"]},
+      "26.2": {"fabric": ["T2o17Nun"], "neoforge": ["pZeiAa0E"]},
+      "26.3": {"fabric": ["jkUCWYyv"], "neoforge": ["eqIsp7l6"]},
+      "26.4.x": {"fabric": ["jqpjWY7r"], "neoforge": ["BtB9AIRd"]}
     }
   }
 }

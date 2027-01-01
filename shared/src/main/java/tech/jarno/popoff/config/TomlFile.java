@@ -23,8 +23,10 @@ final class TomlFile {
         TomlFile file = new TomlFile();
         Map<String, Object> section = file.section("");
         for (int i = 0; i < lines.size(); i++) {
+            // Some editors, like older versions of Notepad, start a file with an invisible mark
+            String line = i == 0 && lines.get(i).startsWith("\uFEFF") ? lines.get(i).substring(1) : lines.get(i);
             try {
-                Reader reader = new Reader(lines.get(i));
+                Reader reader = new Reader(line);
                 if (reader.atEnd()) {
                     continue;
                 }

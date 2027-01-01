@@ -8,6 +8,7 @@ versions are written as "new|old", and the first one that exists in a version is
     hide      parts inside those that are left out
     overhang  parts that are drawn, but don't count for the size of the block
     tilt      degrees to tip the head forward, for models that have their face on top
+    squash    how much lower than its model the mob is drawn, like 0.5 for half as high
     note      the sound for note blocks, for mobs whose sounds aren't named entity.<mob>.<sound>
     late      drops the head a moment after the mob died, for mobs whose own explosion would destroy it
     size      the longest side of the head in pixels (default: as in the game, but 6 to 13)
@@ -49,13 +50,13 @@ def entity_sound(name):
 
 
 def head(mob, texture=None, parts="head", *more, model=None, chance=5, sound="ambient", hide="", type="cutout",
-         tint=None, glow=False, overhang="", size=None, turn=0, tilt=0, vanilla=None, skull=False, particle=None, note=None, late=False):
+         tint=None, glow=False, overhang="", size=None, turn=0, tilt=0, squash=0, vanilla=None, skull=False, particle=None, note=None, late=False):
     layers = [] if vanilla else [layer(model or f"{mob}#main", texture, parts, hide, type, tint, glow), *more]
     name = mob.removesuffix("_skeleton") + "_skull" if skull else mob + "_head"
     HEADS.append(dict(mob=named(mob), id=None if vanilla else f"{MOD}_{name}" if MOD else name,
                       vanilla=vanilla and named(vanilla), chance=chance,
                       sound=named(note) if note else entity_sound(sound if "." in sound else f"{mob}.{sound}"), layers=layers,
-                      overhang=overhang.split(), size=size, turn=turn, tilt=tilt, particle=particle, late=late))
+                      overhang=overhang.split(), size=size, turn=turn, tilt=tilt, squash=squash, particle=particle, late=late))
 
 
 def eyes(model, texture, parts="head", hide="", type="eyes"):
@@ -266,3 +267,31 @@ head("jungle_skeleton", "jungle_skeleton", HUMAN, sound="minecraft:skeleton.ambi
 head("naga", "naga", "head", note="betternether.mob.naga_idle")
 head("skull", "skull", "head", layer("skull#main", "skull_glow", type="translucent", glow=True), sound="minecraft:skeleton.ambient")
 NO_HEAD["betternether:naga_projectile"] = "what a naga shoots"
+
+mod("enderzoology")
+# The infested zombie, its eye and the goo on it all use the same model. It doesn't make a sound until it gets hurt,
+# and neither does the fallen knight.
+INFESTED = "infested_zombie#main|ender_infested_zombie#main"
+head("concussion_creeper", "creeper/concussion_creeper", "head", sound="minecraft:creeper.primed")
+head("dire_wolf", "wolf/dire_wolf", "real_head", chance=10, sound="howl")
+# The mod squashes the model of an enderman
+head("enderminy", "enderminy/enderminy", HUMAN, eyes("enderminy#main", "enderminy/enderminy_eyes", HUMAN),
+     sound="minecraft:enderman.ambient", squash=0.5)
+head("fallen_knight", "skeleton/fallen_knight", HUMAN, sound="minecraft:skeleton.hurt", particle="green_terracotta")
+head("fallen_mount", "horse/fallen_mount|minecraft:horse/horse_zombie", HORSE, chance=10, sound="minecraft:zombie_horse.ambient")
+head("infested_zombie", "zombie/infested_zombie|zombie/ender_infested_zombie", HUMAN,
+     layer(INFESTED, "zombie/infested_zombie_outer_layer|zombie/ender_infested_zombie_outer_layer", HUMAN),
+     eyes(INFESTED, "zombie/infested_zombie_eye|zombie/ender_infested_zombie_eye", HUMAN), model=INFESTED,
+     sound="minecraft:zombie.hurt", particle="green_terracotta")
+head("owl", "owl/owl|owl", "head", eyes("owl#eyes", "owl/owl_eyes?"), chance=10, sound="hoot", overhang="right_ear left_ear",
+     particle="brown_terracotta")
+head("wither_cat", "cat/wither_cat", "head", chance=10, sound="minecraft:cat.ambient")
+head("wither_witch", "wither_witch", chance=10, sound="minecraft:witch.ambient", overhang="hat_rim? hat2?")
+
+mod("variantsandventures")
+# Up to 26.3: after that the mod uses the frostbite of vanilla
+head("gelid", "gelid/gelid", HUMAN, layer("gelid#outer", "gelid/gelid_overlay", HUMAN))
+# The coral grows on top of its head
+head("murk", "murk/murk_red", HUMAN, overhang="corals")
+head("thicket", "thicket/thicket", HUMAN, layer("thicket#outer", "thicket/thicket_overlay", HUMAN), particle="green_terracotta")
+head("verdant", "verdant/verdant", HUMAN)

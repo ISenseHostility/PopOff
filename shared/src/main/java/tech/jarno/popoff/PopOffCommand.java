@@ -10,12 +10,14 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import tech.jarno.popoff.compat.Compat;
 import tech.jarno.popoff.config.MobSettings;
+import tech.jarno.popoff.head.HeadDefinition;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
+import java.util.function.Predicate;
 
 /** {@code /popoff}: reloads the config, and shows or changes the settings of a mob without opening the file. */
 public final class PopOffCommand {
@@ -32,10 +34,22 @@ public final class PopOffCommand {
                         .then(enabled(PopOffCommand::change))
                         .then(chance(PopOffCommand::change))
                         .then(reset(PopOffCommand::change))))
-                .then(Commands.literal("all")
-                        .then(enabled(PopOffCommand::changeAll))
-                        .then(chance(PopOffCommand::changeAll))
-                        .then(reset(PopOffCommand::changeAll))));
+                .then(group("all", mob -> true))
+                .then(mods()));
+    }
+
+    /** {@code /popoff mod}, with the game itself and every supported mod that is installed. */
+    private static LiteralArgumentBuilder<CommandSourceStack> mods() {
+        LiteralArgumentBuilder<CommandSourceStack> mods = Commands.literal("mod");
+        PopOff.heads().values().stream().map(HeadDefinition::namespace).distinct().sorted()
+                .forEach(mod -> mods.then(group(mod, mob -> mob.startsWith(mod + ":"))));
+        return mods;
+    }
+
+    /** Everything that can be done with a group of mobs at once. */
+    private static LiteralArgumentBuilder<CommandSourceStack> group(String name, Predicate<String> mobs) {
+        Target target = (context, change) -> changeAll(context, mobs, change);
+        return Commands.literal(name).then(enabled(target)).then(chance(target)).then(reset(target));
     }
 
     /** Something that changes settings. The change gets the settings of a mob, and those it starts out with. */
@@ -100,11 +114,14 @@ public final class PopOffCommand {
         return 1;
     }
 
-    /** Changes every mob that is in the game, and returns how many of them have other settings now. */
-    private static int changeAll(CommandContext<CommandSourceStack> context, BinaryOperator<MobSettings> change) {
+    /** Changes all of these mobs that are in the game, and returns how many of them have other settings now. */
+    private static int changeAll(CommandContext<CommandSourceStack> context, Predicate<String> mobs, BinaryOperator<MobSettings> change) {
         report(context, PopOff.refreshConfig());
         int changed = 0;
         for (String mob : PopOff.heads().keySet()) {
+            if (!mobs.test(mob)) {
+                continue;
+            }
             MobSettings before = PopOff.config().mob(mob);
             MobSettings after = change.apply(before, PopOff.config().defaults(mob));
             if (!after.equals(before)) {

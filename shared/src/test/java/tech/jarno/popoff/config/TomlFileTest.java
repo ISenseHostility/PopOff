@@ -47,6 +47,15 @@ class TomlFileTest {
     }
 
     @Test
+    void readsFilesOfEditorsThatMarkThemAsUtf8() {
+        for (String first : List.of("# comment", "[mobs]")) {
+            TomlFile file = parse("\uFEFF" + first + "\n[mobs]\non = true\n");
+            assertEquals(List.of(), file.problems);
+            assertEquals(Map.of("on", true), file.section("mobs"));
+        }
+    }
+
+    @Test
     void quotesKeysThatNeedIt() {
         assertEquals("cow", TomlFile.writeKey("cow"));
         assertEquals("\"mod:mob\"", TomlFile.writeKey("mod:mob"));
