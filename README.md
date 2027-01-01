@@ -33,7 +33,7 @@ You control the rules: rare pops, guaranteed pops or no pops at all, for every m
 <img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **💀 Every vanilla mob:** all of them, from allay to zombified piglin, bosses included. That's 84 new heads on Minecraft 26.4, next to the ones the game already has.
-- **🧩 Other mods too:** mobs from [Friends & Foes](https://modrinth.com/mod/friends-and-foes), [Mutant Monsters](https://modrinth.com/mod/mutant-monsters), [Illager Invasion](https://modrinth.com/mod/illager-invasion), [Promenade](https://modrinth.com/mod/promenade), [BetterEnd](https://modrinth.com/mod/betterend) and [BetterNether](https://modrinth.com/mod/betternether) drop their heads as well. You don't need those mods to use Pop Off!.
+- **🧩 Other mods too:** mobs from [Friends & Foes](https://modrinth.com/mod/friends-and-foes), [Mutant Monsters](https://modrinth.com/mod/mutant-monsters), [Illager Invasion](https://modrinth.com/mod/illager-invasion), [Promenade](https://modrinth.com/mod/promenade), [BetterEnd](https://modrinth.com/mod/betterend), [BetterNether](https://modrinth.com/mod/betternether), [Ender Zoology](https://modrinth.com/mod/ender-zoology) and [Variants & Ventures](https://modrinth.com/mod/variants-and-ventures) drop their heads as well. You don't need those mods to use Pop Off!.
 - **🎨 Straight from the mob:** every head is cut out of the mob's own model and uses its own texture. It looks exactly like the real thing, with your resource pack too.
 - **⚙️ Your rules:** set the drop chance per mob from 0% to 100%, or switch a mob off completely.
 - **🧱 Real blocks:** place heads on the floor in 16 directions, or hang them on a wall, just like vanilla heads.
@@ -66,16 +66,16 @@ These are the chances the mod starts out with. You can change every one of them.
 
 And these are for the mobs of [other mods](#compatibility), if you have them:
 
-| Chance | Friends & Foes | Mutant Monsters | Illager Invasion | Promenade | BetterEnd | BetterNether |
-| ---: | --- | --- | --- | --- | --- | --- |
-| **100%** | | | Invoker | | | |
-| **25%** | Wildfire | Mutant creeper, mutant enderman, mutant snow golem, mutant zombie | | | | |
-| **10%** | Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem | Spider pig | Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer | Capybara | Cubozoa, dragonfly, silk moth | Firefly, flying pig, hydrogen jellyfish |
-| **5%** | | Creeper minion, endersoul clone | Basher, marauder, provoker, surrendered | Duck, lush creeper, sunken | End fish, shadow walker | Jungle skeleton, naga, skull |
-| **1%** | | | | | End slime | |
-| **0%** | | Mutant skeleton, because it always leaves its skull behind when it falls apart | | | | |
+| Chance | Friends & Foes | Mutant Monsters | Illager Invasion | Promenade | BetterEnd | BetterNether | Ender Zoology | Variants & Ventures |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| **100%** | | | Invoker | | | | | |
+| **25%** | Wildfire | Mutant creeper, mutant enderman, mutant snow golem, mutant zombie | | | | | | |
+| **10%** | Barnacle, copper golem, crab, glare, iceologer, illusioner, mauler, moobloom, penguin, rascal, tuff golem | Spider pig | Alchemist, archivist, firecaller, inquisitor, necromancer, sorcerer | Capybara | Cubozoa, dragonfly, silk moth | Firefly, flying pig, hydrogen jellyfish | Dire wolf, fallen mount, owl, wither cat, wither witch | |
+| **5%** | | Creeper minion, endersoul clone | Basher, marauder, provoker, surrendered | Duck, lush creeper, sunken | End fish, shadow walker | Jungle skeleton, naga, skull | Concussion creeper, enderminy, fallen knight, infested zombie | Gelid, murk, thicket, verdant |
+| **1%** | | | | | End slime | | | |
+| **0%** | | Mutant skeleton, because it always leaves its skull behind when it falls apart | | | | | | |
 
-Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends & Foes is there up to 1.21.1, and the sunken of Promenade is called sunken skeleton on 1.20.1.
+Not every Minecraft version has every mob: the armadillo, bogged and breeze came in 1.21, the camel husk, copper golem, creaking, happy ghast, nautilus, parched and zombie nautilus are in 26.1 and up, the sulfur cube in 26.2 and the frostbite in 26.4. The copper golem of Friends & Foes is there up to 1.21.1, and the sunken of Promenade is called sunken skeleton on 1.20.1. The gelid of Variants & Ventures is there up to 26.3: on 26.4 that mod uses the frostbite instead.
 
 <a name="how-it-works"></a>
 <img src="branding/headers/how-it-works.gif" alt="How it works" width="100%">
@@ -154,10 +154,15 @@ Operators can do the same in the game. For mobs of other mods, use the full name
 | `/popoff mob <mob> enabled <true\|false>` | Switches the head of a mob on or off |
 | `/popoff mob <mob> chance <0-100>` | Changes how often a mob drops its head |
 | `/popoff mob <mob> reset` | Gives a mob the settings it started out with |
+| `/popoff mod <mod> enabled <true\|false>` | Switches the heads of all mobs of a mod on or off |
+| `/popoff mod <mod> chance <0-100>` | Changes how often every mob of a mod drops its head |
+| `/popoff mod <mod> reset` | Gives every mob of a mod the settings it started out with |
 | `/popoff all enabled <true\|false>` | Switches the heads of all mobs on or off |
 | `/popoff all chance <0-100>` | Changes how often every mob drops its head |
 | `/popoff all reset` | Gives every mob the settings it started out with |
 | `/popoff reload` | Reads the config file again |
+
+For `<mod>` you can choose `minecraft`, for the mobs of the game itself, or a supported mod that you have, like `enderzoology`.
 
 These commands save to the same file, and keep what you changed there. If the file has a mistake in it, a copy of it stays behind as `config/popoff.toml.bak`.
 
@@ -174,6 +179,8 @@ Mobs from these mods drop their own heads. This is what we tested it on:
 | [Promenade](https://modrinth.com/mod/promenade) | 4 | Fabric | Fabric, NeoForge | Fabric, NeoForge | Fabric | Fabric, NeoForge | – |
 | [BetterEnd](https://modrinth.com/mod/betterend) | 6 | Fabric | Fabric | Fabric | Fabric | Fabric, NeoForge | Fabric |
 | [BetterNether](https://modrinth.com/mod/betternether) | 6 | Fabric | Fabric | Fabric | Fabric | Fabric, NeoForge | Fabric |
+| [Ender Zoology](https://modrinth.com/mod/ender-zoology) | 9 | Fabric, Forge, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge |
+| [Variants & Ventures](https://modrinth.com/mod/variants-and-ventures) | 4, or 3 on 26.4 | Fabric, Forge, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge | Fabric, NeoForge |
 
 A – means that the mod isn't out for that Minecraft version yet.
 
@@ -238,7 +245,7 @@ Once the jars are built, test them on real servers. This accepts the [Minecraft 
 python3 test/servertest.py --accept-eula
 ```
 
-Add `--mod friendsandfoes` to test the heads of that mod. The others are `mutantmonsters`, `illagerinvasion`, `promenade`, `betterend` and `betternether`.
+Add `--mod friendsandfoes` to test the heads of that mod. The others are `mutantmonsters`, `illagerinvasion`, `promenade`, `betterend`, `betternether`, `enderzoology` and `variantsandventures`.
 
 <details>
 <summary><b>Publishing a release</b></summary>

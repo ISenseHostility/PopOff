@@ -2,6 +2,16 @@
 
 Every version of the mod is for all supported Minecraft versions and loaders.
 
+## 1.0.4
+
+Heads from Ender Zoology and Variants & Ventures, and commands for all mobs of one mod.
+
+- 🦉 **Ender Zoology:** 9 new heads, for the concussion creeper, dire wolf, enderminy, fallen knight, fallen mount, infested zombie, owl, wither cat and wither witch.
+- 🧊 **Variants & Ventures:** 4 new heads, for the gelid, murk, thicket and verdant. On 26.4 there are 3, because that mod uses the vanilla frostbite instead of the gelid there.
+- 🧩 Both work on every Minecraft version Pop Off! supports: on Fabric and NeoForge, and on Forge for Minecraft 1.20.1. Like with the other mods, their heads only show up when you have the mod.
+- 💬 `/popoff mod <mod>` changes the chance of all mobs of one mod, switches them on or off, or resets them. Use `minecraft` for the mobs of the game itself.
+- 🐛 Fixed: some editors, like older versions of Notepad, put an invisible mark at the start of a file. `config/popoff.toml` then seemed to have a mistake in line 1. Now it just works.
+
 ## 1.0.3
 
 Heads from the End and the Nether, and commands that respect your config file.
