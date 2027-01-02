@@ -295,3 +295,38 @@ head("gelid", "gelid/gelid", HUMAN, layer("gelid#outer", "gelid/gelid_overlay", 
 head("murk", "murk/murk_red", HUMAN, overhang="corals")
 head("thicket", "thicket/thicket", HUMAN, layer("thicket#outer", "thicket/thicket_overlay", HUMAN), particle="green_terracotta")
 head("verdant", "verdant/verdant", HUMAN)
+
+mod("undergroundworlds")
+# These all use a model of vanilla, except the jungle bee. The spiders don't have the same size as in vanilla.
+# The guardian and the glow bogged are there from 26.1 on, and the ashan before that.
+SPIDER_EYES = eyes("minecraft:spider#main", "minecraft:spider/spider_eyes|minecraft:spider_eyes")
+head("abyssal_guardian", "abyssal_guardian", "head", model="minecraft:guardian#main", hide="tail0 tail? tail1? tail2?", size=10, chance=10,
+     overhang=" ".join(f"spike{i}" for i in range(12)), sound="minecraft:guardian.ambient")
+head("ashan", "ashan", HUMAN, model="minecraft:skeleton#main", sound="minecraft:skeleton.ambient")
+head("black_recluse", "black_recluse", "head", SPIDER_EYES, model="minecraft:spider#main", sound="minecraft:spider.ambient", size=9)
+head("frozen_zombie", "frozen_zombie", HUMAN, model="minecraft:zombie#main", sound="minecraft:zombie.ambient")
+head("glow_bogged", "glow_bogged", HUMAN, layer("minecraft:bogged#outer", "glow_bogged_overlay", HUMAN, glow=True), model="minecraft:bogged#main",
+     glow=True, overhang="mushrooms", sound="minecraft:bogged.ambient")
+head("icy_creeper", "icy_creeper", "head", model="minecraft:creeper#main", sound="minecraft:creeper.primed")
+# Only makes a sound when it gets hurt
+head("jungle_bee", "jungle_bee", "body", hide="stinger", chance=10, sound="minecraft:bee.hurt", size=9)
+head("jungle_zombie", "jungle_zombie", HUMAN, model="minecraft:zombie#main", sound="minecraft:zombie.ambient")
+head("spider_hatchling", "minecraft:spider/spider", "head", SPIDER_EYES, model="minecraft:spider#main", sound="minecraft:spider.ambient", size=6)
+head("wrapped", "wrapped", HUMAN, model="minecraft:zombie#main", sound="minecraft:husk.ambient")
+
+mod("fishofthieves")
+# Their snouts are loose, tilted boxes and some have their eyes on the body, so this is the front half: everything but the tail.
+# Every fish has more colours. These are the first ones.
+FISH = dict(parts="main", hide="body_back", sound="flop", overhang=" ".join(f"{a}{b}_fin_r1" for a in ("", "top_", "bottom_") for b in ("left", "right")))
+head("ancientscale", "ancientscale/almond", **FISH)
+head("battlegill", "battlegill/jade", chance=10, **FISH)
+head("devilfish", "devilfish/ashen", chance=10, **FISH)
+head("islehopper", "islehopper/stone", **FISH)
+head("plentifin", "plentifin/olive", **FISH)
+head("pondie", "pondie/charcoal", **FISH)
+head("splashtail", "splashtail/ruby", **FISH)
+head("stormfish", "stormfish/ancient", chance=10, **FISH)
+head("wildsplash", "wildsplash/russet", **FISH)
+# With the light it fishes with
+head("wrecker", "wrecker/rose", "main", eyes("wrecker#main", "wrecker/rose_bulb", "main", "body_back"), chance=10,
+     hide="body_back", sound="flop", overhang=FISH["overhang"] + " bulb")

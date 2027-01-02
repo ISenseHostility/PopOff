@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,10 +33,18 @@ public final class PopOffConfig {
     /** The part of those that is in the game now. */
     private final Map<String, MobSettings> defaults;
 
-    private boolean enabled = true;
-    private boolean requirePlayerKill = true;
-    private double lootingBonus = 1.0;
-    private boolean chargedCreepers = true;
+    /** The settings that aren't about one mob, named like in the file, with what they start out as. */
+    public enum General {
+        enabled(true), requirePlayerKill(true), lootingBonus(1.0), chargedCreepers(true);
+
+        public final Object initial;
+
+        General(Object initial) {
+            this.initial = initial;
+        }
+    }
+
+    private final Map<General, Object> general = new EnumMap<>(General.class);
     /** Everything in the file, including mobs this Minecraft version doesn't have, so sharing a file loses nothing. */
     private Map<String, MobSettings> mobs;
     /** What the file looked like when it was last read or written, to notice that someone changed it. */
@@ -51,7 +60,7 @@ public final class PopOffConfig {
         this.file = file;
         this.known = Map.copyOf(known);
         this.defaults = known.entrySet().stream().filter(mob -> installed.test(mob.getKey())).collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.mobs = sortedDefaults();
+        reset();
     }
 
     /**
@@ -74,11 +83,10 @@ public final class PopOffConfig {
         reset();
         seen = content;
         List<String> problems = new ArrayList<>(toml.problems);
-        Map<String, Object> general = toml.section(GENERAL);
-        enabled = read(general, "enabled", Boolean.class, enabled, GENERAL, problems);
-        requirePlayerKill = read(general, "requirePlayerKill", Boolean.class, requirePlayerKill, GENERAL, problems);
-        lootingBonus = percent(read(general, "lootingBonus", Double.class, lootingBonus, GENERAL, problems), GENERAL + ".lootingBonus", problems);
-        chargedCreepers = read(general, "chargedCreepers", Boolean.class, chargedCreepers, GENERAL, problems);
+        for (General setting : General.values()) {
+            Object value = read(toml.section(GENERAL), setting.name(), setting.initial.getClass(), setting.initial, GENERAL, problems);
+            general.put(setting, value instanceof Double number ? percent(number, GENERAL + "." + setting, problems) : value);
+        }
 
         toml.section(MOBS).forEach((key, value) -> {
             String mob = entityId(key);
@@ -126,14 +134,14 @@ public final class PopOffConfig {
                 "",
                 "[" + GENERAL + "]",
                 "# Set this to false to stop every head drop of this mod at once.",
-                "enabled = " + enabled,
+                line(General.enabled),
                 "# Only drop heads when a player or their tamed wolf killed the mob, so mob grinders don't fill up with heads.",
-                "requirePlayerKill = " + requirePlayerKill,
+                line(General.requirePlayerKill),
                 "# How much every level of Looting adds to the chance, in percentage points.",
-                "lootingBonus = " + lootingBonus,
+                line(General.lootingBonus),
                 "# Mobs blown up by a charged creeper always drop their head, one per creeper. Vanilla does this for the mobs that",
                 "# already had one. The mob has to be enabled below, and requirePlayerKill doesn't count for this.",
-                "chargedCreepers = " + chargedCreepers,
+                line(General.chargedCreepers),
                 "",
                 "[" + MOBS + "]",
                 "# enabled: set this to false and the mob never drops its head.",
@@ -165,22 +173,22 @@ public final class PopOffConfig {
      * @param killedByPlayer  whether a player gets credit for the kill
      */
     public synchronized double dropChance(String mob, int looting, boolean killedByPlayer) {
-        if (!canDrop(mob) || requirePlayerKill && !killedByPlayer) {
+        if (!canDrop(mob) || is(General.requirePlayerKill) && !killedByPlayer) {
             return 0;
         }
         double chance = mobs.get(mob).chance();
         // Looting makes a head more likely, but a chance of 0 stays 0
-        return chance <= 0 ? 0 : Math.min(100, chance + Math.max(0, looting) * lootingBonus) / 100;
+        return chance <= 0 ? 0 : Math.min(100, chance + Math.max(0, looting) * (Double) general.get(General.lootingBonus)) / 100;
     }
 
     /** Whether a charged creeper's explosion makes the mob drop its head. */
     public synchronized boolean dropsForChargedCreeper(String mob) {
-        return chargedCreepers && canDrop(mob);
+        return is(General.chargedCreepers) && canDrop(mob);
     }
 
     private boolean canDrop(String mob) {
         MobSettings settings = mobs.get(mob);
-        return enabled && settings != null && settings.enabled();
+        return is(General.enabled) && settings != null && settings.enabled();
     }
 
     /** The settings of a mob, or null when it has no head. */
@@ -198,11 +206,28 @@ public final class PopOffConfig {
         mobs.put(mob, settings);
     }
 
+    /** A general setting: a Boolean or a Double, like what it starts out as. */
+    public synchronized Object general(General setting) {
+        return general.get(setting);
+    }
+
+    /** Changes a general setting. Call {@link #save()} to keep it. */
+    public synchronized void setGeneral(General setting, Object value) {
+        general.put(setting, setting.initial.getClass().cast(value));
+    }
+
+    private boolean is(General setting) {
+        return (Boolean) general.get(setting);
+    }
+
+    private String line(General setting) {
+        return setting + " = " + general.get(setting);
+    }
+
     private void reset() {
-        enabled = true;
-        requirePlayerKill = true;
-        lootingBonus = 1.0;
-        chargedCreepers = true;
+        for (General setting : General.values()) {
+            general.put(setting, setting.initial);
+        }
         mobs = sortedDefaults();
     }
 
@@ -212,7 +237,7 @@ public final class PopOffConfig {
         return sorted;
     }
 
-    private static <T> T read(Map<?, ?> values, String key, Class<T> type, T fallback, String where, List<String> problems) {
+    private static <T> T read(Map<?, ?> values, String key, Class<? extends T> type, T fallback, String where, List<String> problems) {
         Object value = values.get(key);
         if (value == null) {
             return fallback;

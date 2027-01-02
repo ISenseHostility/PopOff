@@ -19,6 +19,11 @@ void copyMod(String name, byte[] jar, File folder) {
                 def bytes = new ByteArrayOutputStream()
                 manifest.write(bytes)
                 content = bytes.toByteArray()
+            } else if (new String(content, 0, Math.min(content.length, 12), 'UTF-8') == 'classTweaker') {
+                // The newer form of an access widener, which can also do things that don't matter for this
+                def lines = new String(content, 'UTF-8').readLines()
+                def header = lines.head().replaceFirst(/classTweaker\s+v\d+/, 'accessWidener\tv2')
+                content = ([header] + lines.tail().findAll { it ==~ /(transitive-)?(accessible|extendable|mutable)\s.*/ }).join('\n').getBytes('UTF-8')
             }
             output.putNextEntry(new java.util.zip.ZipEntry(entry.name))
             output.write(content)

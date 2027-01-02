@@ -32,6 +32,10 @@ You need one folder, outside of this repository, with three things for every Min
   cd 1.21.1 && xvfb-run ./gradlew -I ../tools/dump/dump.gradle :fabric:runDump -Pmods=<folder>/mods/1.21.1 -Pdump=<folder>/dumps/1.21.1.json
   ```
 
+Some mods don't work together, like Promenade and Fish of Thieves on 1.20.1 and 26.2. Then make two dumps, each with a part of the
+mods in a folder of its own, and call the second one something like `dumps/1.20.1-fishofthieves.json`. `mods/1.20.1/`
+still has to have all of them.
+
 Then run `generate-all.sh <folder>`, and look at what changed in the `heads.json` files.
 
 ## Another mod

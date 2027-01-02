@@ -41,7 +41,9 @@ HARMLESS = re.compile(
     r'native access|enable-native|allowed to call|will be blocked|No key layers|Correcting|was corrected|'
     r'Configuration conflict|not defined|No data fixer|hackers|username|WARNING: |keep up|Reference map|Assets URL|'
     r'advanced terminal|Unable to parse Bootstrap|missing mods.toml|SystemReport|Appender DebugFile|Only supported on OSX|'
-    r"FORGE_NEXUS|'maybe'|'many'", re.I)
+    r"FORGE_NEXUS|'maybe'|'many'|"
+    # The guardian of Underground Worlds sometimes drops one of these, and then wants to cook it. That's up to chance.
+    r"Couldn't smelt \d+ minecraft:(tropical_fish|pufferfish) ", re.I)
 
 
 def properties(path):
@@ -379,6 +381,17 @@ class Checks:
               and all(chance != '12.5' for mob, chance in settings if ':' in mob), 'a command changes only the mobs of the game', answers)
         answers = run('popoff mod minecraft reset')
         check(self.config_file.read_text() == self.default, 'a command puts the mobs of the game back to how they started', answers)
+        answers = run('popoff general requirePlayerKill false', 'popoff general lootingBonus 2.5', 'popoff general chargedCreepers')
+        saved = self.config_file.read_text()
+        check(saved == self.default.replace('requirePlayerKill = true', 'requirePlayerKill = false').replace('lootingBonus = 1.0', 'lootingBonus = 2.5')
+              and saved != self.default and any('chargedCreepers = true' in line for line in answers), 'commands change the general settings', answers)
+        self.summon(['cow'])
+        run('popoff mob cow chance 100')
+        heads = self.kill()
+        check(heads == {'popoff:cow_head': 1}, 'general settings work right after the command', dict(heads))
+        self.clear()
+        answers = run('popoff mob cow reset', 'popoff general reset')
+        check(self.config_file.read_text() == self.default, 'a command puts the general settings back to how they started', answers)
         self.config_file.write_text('\ufeff' + self.default, encoding='utf-8')
         answers = run('popoff reload')
         check(any('Reloaded' in line for line in answers), 'a config with a byte order mark is fine', answers)

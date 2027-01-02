@@ -1,6 +1,7 @@
 package tech.jarno.popoff;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -10,16 +11,21 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import tech.jarno.popoff.compat.Compat;
 import tech.jarno.popoff.config.MobSettings;
+import tech.jarno.popoff.config.PopOffConfig.General;
 import tech.jarno.popoff.head.HeadDefinition;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
-/** {@code /popoff}: reloads the config, and shows or changes the settings of a mob without opening the file. */
+/** {@code /popoff}: reloads the config, and shows or changes the settings of mobs and the general ones without opening the file. */
 public final class PopOffCommand {
 
     private PopOffCommand() {
@@ -35,7 +41,24 @@ public final class PopOffCommand {
                         .then(chance(PopOffCommand::change))
                         .then(reset(PopOffCommand::change))))
                 .then(group("all", mob -> true))
-                .then(mods()));
+                .then(mods())
+                .then(general()));
+    }
+
+    /** {@code /popoff general}, for the settings that aren't about one mob. Shows them like in the file, so there is nothing to translate. */
+    private static LiteralArgumentBuilder<CommandSourceStack> general() {
+        LiteralArgumentBuilder<CommandSourceStack> general = Commands.literal("general")
+                .executes(context -> changeGeneral(context, Map.of(), General.values()))
+                .then(Commands.literal("reset").executes(context -> changeGeneral(context,
+                        Arrays.stream(General.values()).collect(Collectors.toMap(Function.identity(), setting -> setting.initial)), General.values())));
+        for (General setting : General.values()) {
+            ArgumentType<?> value = setting.initial instanceof Boolean ? Compat.booleanArgument() : Compat.numberArgument(0, 100);
+            general.then(Commands.literal(setting.name())
+                    .executes(context -> changeGeneral(context, Map.of(), setting))
+                    .then(Commands.argument("value", value)
+                            .executes(context -> changeGeneral(context, Map.of(setting, context.getArgument("value", setting.initial.getClass())), setting))));
+        }
+        return general;
     }
 
     /** {@code /popoff mod}, with the game itself and every supported mod that is installed. */
@@ -135,6 +158,27 @@ public final class PopOffCommand {
         String count = String.valueOf(changed);
         context.getSource().sendSuccess(() -> text("commands.popoff.all", "Mobs with new settings: %s", count), changed > 0);
         return changed;
+    }
+
+    /** Gives general settings these values, if any, and shows some of them. */
+    private static int changeGeneral(CommandContext<CommandSourceStack> context, Map<General, ?> values, General... shown) {
+        boolean changed = false;
+        if (!values.isEmpty()) {
+            report(context, PopOff.refreshConfig());
+            for (Map.Entry<General, ?> value : values.entrySet()) {
+                changed |= !value.getValue().equals(PopOff.config().general(value.getKey()));
+                PopOff.config().setGeneral(value.getKey(), value.getValue());
+            }
+        }
+        if (changed) {
+            save(context);
+        }
+        boolean tellOperators = changed;
+        for (General setting : shown) {
+            Component line = Component.literal(setting + " = " + PopOff.config().general(setting));
+            context.getSource().sendSuccess(() -> line, tellOperators);
+        }
+        return 1;
     }
 
     private static void save(CommandContext<CommandSourceStack> context) {

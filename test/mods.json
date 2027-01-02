@@ -2,7 +2,7 @@
   "settings": {
     "1.20.1": {"fabric_loader_version": "0.20.1"},
     "1.21.1": {"fabric_loader_version": "0.20.1"},
-    "26.1.x": {"minecraft_version": "26.1.2", "fabric_api_version": "0.155.5+26.1.2", "neoforge_version": "26.1.2.130"}
+    "26.1.x": {"minecraft_version": "26.1.2", "fabric_api_version": "0.155.5+26.1.2", "neoforge_version": "26.1.2.130", "forge_version": "64.1.9"}
   },
   "mods": {
     "friendsandfoes": {
@@ -65,6 +65,20 @@
       "26.2": {"fabric": ["T2o17Nun"], "neoforge": ["pZeiAa0E"]},
       "26.3": {"fabric": ["jkUCWYyv"], "neoforge": ["eqIsp7l6"]},
       "26.4.x": {"fabric": ["jqpjWY7r"], "neoforge": ["BtB9AIRd"]}
+    },
+    "undergroundworlds": {
+      "1.20.1": {"fabric": ["82LQmJpo", "HvR3IdRE"], "forge": ["bW7hDwdR"]},
+      "1.21.1": {"fabric": ["fujFaAvP", "N5qzq0XV"], "forge": ["vf6BRn74"], "neoforge": ["VDpOQWHP"]},
+      "26.1.x": {"fabric": ["10aTBWtp", "jUe0ucoE"], "forge": ["gJpFquEJ"], "neoforge": ["AFfc8YuP"]},
+      "26.2": {"fabric": ["YHd2ukaJ", "rSd3GiG8"], "forge": ["ycxKVodO"], "neoforge": ["kvVMqck3"]},
+      "26.3": {"fabric": ["6yXMWj7e", "JpKvrr9J"], "forge": ["2iKVC8EU"], "neoforge": ["902bBhL9"]}
+    },
+    "fishofthieves": {
+      "1.20.1": {"fabric": ["VffLjKhR", "dvS5DjUA"], "forge": ["dD0W8QbV", "sCWgXDYQ"]},
+      "1.21.1": {"fabric": ["36QYVgg9", "o3cDn8Vp"], "neoforge": ["hgAjIDVX", "7TVdVtxF"]},
+      "26.1.x": {"fabric": ["kSkwqfl5", "FiJU8T5w"], "neoforge": ["JpvTtcoB", "PnmeODWq"]},
+      "26.2": {"fabric": ["yuqZ2koD", "xfGPVxlw"], "neoforge": ["6MVTVJve", "qczUlZHQ"]},
+      "26.3": {"fabric": ["eXa0cOLj", "GAdyZJj9"], "neoforge": ["pNj75dln", "hdsUg9iF"]}
     }
   }
 }

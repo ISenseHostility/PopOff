@@ -3,7 +3,8 @@
 
     generate.py <models.json> <client.jar> <folder with mods> <output.json>
 
-models.json comes from the model dump in dump/, and the folder has the jars of the other mods. Only names, sizes and texture paths end up in the output:
+models.json comes from the model dump in dump/, and the folder has the jars of the other mods. When not all mods work
+together, models-<anything>.json next to it has the dump of the rest. Only names, sizes and texture paths end up in the output:
 the models and textures themselves are always the ones from the player's own game.
 """
 import glob
@@ -96,8 +97,11 @@ def split(name):
 
 
 def main(models, jar, mods, output):
-    dump = json.load(open(models))
-    models, entities = dump["layers"], set(dump["mobs"])
+    dumps = [json.load(open(file)) for file in (models, *sorted(glob.glob(models.removesuffix(".json") + "-*.json")))]
+    models, entities = {}, set()
+    for dump in dumps:
+        models = dump["layers"] | models
+        entities |= set(dump["mobs"])
     files = {}
     for file in (*sorted(glob.glob(f"{mods}/*.jar")), jar):
         archive = zipfile.ZipFile(file)

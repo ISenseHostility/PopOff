@@ -3,6 +3,7 @@ package tech.jarno.popoff.config;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import tech.jarno.popoff.config.PopOffConfig.General;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -131,6 +132,23 @@ class PopOffConfigTest {
         PopOffConfig again = config();
         again.load();
         assertEquals(new MobSettings(false, 42.5), again.mob("minecraft:cow"));
+    }
+
+    @Test
+    void savesGeneralSettings() throws IOException {
+        PopOffConfig config = config("[mobs]", "cow = 30");
+        for (General setting : General.values()) {
+            assertEquals(setting.initial, config.general(setting), setting.name());
+        }
+        config.setGeneral(General.requirePlayerKill, false);
+        config.setGeneral(General.lootingBonus, 2.5);
+        config.save();
+        PopOffConfig again = config();
+        assertEquals(List.of(), again.load());
+        assertEquals(false, again.general(General.requirePlayerKill));
+        assertEquals(true, again.general(General.enabled));
+        assertEquals(0.35, again.dropChance("minecraft:cow", 2, false), EXACT);
+        assertThrows(ClassCastException.class, () -> again.setGeneral(General.enabled, 1.0));
     }
 
     @Test
