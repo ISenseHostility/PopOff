@@ -2,6 +2,15 @@
 
 Every version of the mod is for all supported Minecraft versions and loaders.
 
+## 1.0.5
+
+Heads from Underground Worlds and Fish of Thieves, and commands for the general settings.
+
+- 🕸️ **Underground Worlds:** 9 new heads on Minecraft 26.1.2, 26.2 and 26.3, for the abyssal guardian, black recluse, frozen zombie, glow bogged, icy creeper, jungle bee, jungle zombie, spider hatchling and wrapped. On 1.20.1 and 1.21.1 there are 8: that version of the mod has the ashan, but not the abyssal guardian and the glow bogged.
+- 🐟 **Fish of Thieves:** 10 new heads on Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3, for the ancientscale, battlegill, devilfish, islehopper, plentifin, pondie, splashtail, stormfish, wildsplash and wrecker. The wrecker keeps its light.
+- 🧩 Both work on Fabric, on Forge for Minecraft 1.20.1, and on NeoForge for the other versions. Underground Worlds also works on Forge for those. Like with the other mods, their heads only show up when you have the mod.
+- 💬 `/popoff general` shows and changes the settings that count for every mob, which you could only change in the config file before: `enabled`, `requirePlayerKill`, `lootingBonus` and `chargedCreepers`. For example, `/popoff general requirePlayerKill false` lets mob grinders drop heads. `/popoff general reset` brings back the settings the mod started out with.
+
 ## 1.0.4
 
 Heads from Ender Zoology and Variants & Ventures, and commands for all mobs of one mod.
